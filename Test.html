@@ -1,0 +1,5340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Échéancier TVA - Vue complète</title>
+  <style>
+    /* ============================================
+       DESIGN SYSTEM INSPIRÉ APPLE / BUREAUEXE / HUBLOT
+       ============================================ */
+    
+    :root {
+      /* Couleurs Premium - Raffiné et sophistiqué avec gradients */
+      --bg: linear-gradient(135deg, #fafafa 0%, #f5f5f7 100%);
+      --bg-solid: #fafafa;
+      --bg-secondary: #f5f5f5;
+      --bg-tertiary: #f0f0f0;
+      --surface: rgba(255, 255, 255, 0.95);
+      --surface-elevated: rgba(255, 255, 255, 0.98);
+      --surface-hover: rgba(250, 250, 250, 0.8);
+      --text-main: #000000;
+      --text-primary: #1a1a1a;
+      --text-secondary: #6b6b6b;
+      --text-muted: #999999;
+      --border-subtle: rgba(229, 229, 229, 0.6);
+      --border-light: rgba(235, 235, 235, 0.8);
+      --border-medium: #d1d1d1;
+      --accent: #000000;
+      --accent-hover: #333333;
+      --accent-light: rgba(245, 245, 245, 0.6);
+      --success: #28a745;
+      --warning: #ffc107;
+      --error: #dc3545;
+      
+      /* Ombres premium avec profondeur */
+      --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+      --shadow-md: 0 8px 16px -4px rgba(0, 0, 0, 0.08), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 16px 32px -8px rgba(0, 0, 0, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.06);
+      --shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.16), 0 12px 24px -6px rgba(0, 0, 0, 0.08);
+      --shadow-2xl: 0 32px 64px -16px rgba(0, 0, 0, 0.2), 0 16px 32px -8px rgba(0, 0, 0, 0.1);
+      --shadow-glow: 0 0 20px rgba(0, 0, 0, 0.08);
+      
+      /* Espacements Compact - Optimisés */
+      --spacing-xs: 0.5rem;
+      --spacing-sm: 0.75rem;
+      --spacing-md: 1rem;
+      --spacing-lg: 1.5rem;
+      --spacing-xl: 2rem;
+      --spacing-2xl: 2.5rem;
+      --spacing-3xl: 3rem;
+      
+      /* Typographie Premium - Très raffinée */
+      --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-size-xs: 0.6875rem;
+      --font-size-sm: 0.8125rem;
+      --font-size-base: 0.9375rem;
+      --font-size-lg: 1.0625rem;
+      --font-size-xl: 1.1875rem;
+      --font-size-2xl: 1.5rem;
+      --font-size-3xl: 2rem;
+      --font-size-4xl: 2.5rem;
+      --font-size-5xl: 3.5rem;
+      
+      /* Transitions Premium - Ultra fluides avec easing sophistiqué */
+      --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-base: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-bounce: 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      --transition-spring: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      --transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+      font-size: var(--font-size-base);
+      line-height: 1.6;
+      font-weight: 400;
+      letter-spacing: -0.011em;
+      background: var(--bg-solid);
+      background-image: 
+        radial-gradient(circle at 20% 50%, rgba(0, 0, 0, 0.02) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      animation: fadeInBody 0.8s ease-out;
+    }
+    
+    @keyframes fadeInBody {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    /* Les styles h1 et .subtitle sont maintenant gérés par .shell-title et .shell-subtitle */
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    /* ============================================
+       SIDEBAR - INSPIRÉ BUREAUEXE (Navigation latérale élégante)
+       ============================================ */
+    
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 280px;
+      height: 100vh;
+      padding: var(--spacing-xl) var(--spacing-lg);
+      background: rgba(255, 255, 255, 0.85);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-xl);
+      z-index: 100;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      animation: slideInLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+    }
+    
+    @keyframes slideInLeft {
+      from {
+        transform: translateX(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    .sidebar:hover {
+      box-shadow: var(--shadow-xl);
+    }
+    
+    .sidebar-brand {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: var(--spacing-sm);
+      opacity: 0.7;
+    }
+    
+    .sidebar-title {
+      font-size: var(--font-size-3xl);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+      line-height: 1.1;
+      margin: 0;
+    }
+    
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-xs);
+      margin-top: var(--spacing-md);
+    }
+    
+    .sidebar-nav-item {
+      position: relative;
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--font-size-base);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-radius: 12px;
+      transition: all var(--transition-smooth);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+      margin-bottom: 4px;
+      overflow: hidden;
+      animation: fadeInUp 0.5s ease-out backwards;
+    }
+    
+    .sidebar-nav-item:nth-child(1) { animation-delay: 0.1s; }
+    .sidebar-nav-item:nth-child(2) { animation-delay: 0.15s; }
+    .sidebar-nav-item:nth-child(3) { animation-delay: 0.2s; }
+    .sidebar-nav-item:nth-child(4) { animation-delay: 0.25s; }
+    .sidebar-nav-item:nth-child(5) { animation-delay: 0.3s; }
+    
+    .sidebar-nav-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%) scaleY(0);
+      width: 4px;
+      height: 0;
+      background: linear-gradient(180deg, var(--accent) 0%, rgba(0, 0, 0, 0.8) 100%);
+      border-radius: 0 4px 4px 0;
+      transition: all var(--transition-spring);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .sidebar-nav-item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.03) 100%);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+      border-radius: 12px;
+    }
+    
+    .sidebar-nav-item:hover {
+      background: rgba(245, 245, 245, 0.6);
+      color: var(--text-primary);
+      transform: translateX(4px) scale(1.02);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .sidebar-nav-item:hover::after {
+      opacity: 1;
+    }
+    
+    .sidebar-nav-item.active {
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.02) 100%);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .sidebar-nav-item.active::before {
+      transform: translateY(-50%) scaleY(1);
+      height: 70%;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    /* ============================================
+       CONTENU PRINCIPAL - INSPIRÉ APPLE (Espacements généreux)
+       ============================================ */
+    
+    .shell {
+      margin-left: 280px;
+      min-height: 100vh;
+      padding: var(--spacing-xl) var(--spacing-xl);
+      background: var(--bg);
+    }
+    
+    .shell-header {
+      margin-bottom: var(--spacing-xl);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 1px solid var(--border-light);
+    }
+    
+    .shell-title {
+      font-size: var(--font-size-5xl);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 1.05;
+      color: var(--text-primary);
+      margin: 0 0 var(--spacing-md) 0;
+    }
+    
+    .shell-subtitle {
+      font-size: var(--font-size-xl);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .view-tabs {
+      display: none;
+    }
+    .view-tab {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      padding: 0.25rem 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.7rem;
+      background: #ffffff;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .view-tab:hover {
+      border-color: #111111;
+      transform: translateY(-1px);
+    }
+    .view-tab.active {
+      border-color: #111111;
+      background: #111111;
+      color: #ffffff;
+    }
+
+    /* ============================================
+       HEADER NAVIGATION - INSPIRÉ APPLE
+       ============================================ */
+    
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+      margin-top: var(--spacing-lg);
+      flex-wrap: wrap;
+    }
+    
+    .view-toggle {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+    }
+    
+    .view-toggle-btn {
+      border-radius: 8px;
+      border: none;
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all var(--transition-base);
+    }
+    
+    .view-toggle-btn:hover {
+      background: var(--bg-secondary);
+    }
+    
+    .view-toggle-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .admin-toggle {
+      margin-left: auto;
+    }
+    .admin-toggle-btn {
+      border-radius: 8px;
+      border: none;
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-base);
+    }
+    
+    .admin-toggle-btn:hover {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    
+    .admin-toggle-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Section admin repliable */
+    .admin-section-wrapper {
+      margin-top: 2rem;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1.5rem;
+    }
+    .admin-section-wrapper.collapsed {
+      display: none;
+    }
+
+    /* Dashboard styles */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+    
+    .dashboard-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      transition: all var(--transition-smooth);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+      animation: cardSlideUp 0.6s ease-out backwards;
+    }
+    
+    .dashboard-card:nth-child(1) { animation-delay: 0.1s; }
+    .dashboard-card:nth-child(2) { animation-delay: 0.15s; }
+    .dashboard-card:nth-child(3) { animation-delay: 0.2s; }
+    .dashboard-card:nth-child(4) { animation-delay: 0.25s; }
+    
+    .dashboard-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.1), transparent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition-smooth);
+    }
+    
+    .dashboard-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: var(--shadow-xl);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+    
+    .dashboard-card:hover::before {
+      transform: scaleX(1);
+    }
+    
+    @keyframes cardSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .dashboard-card-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+    
+    .dashboard-card-value {
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.4rem;
+    }
+    
+    .dashboard-card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    
+    .dashboard-card.alert {
+      border-color: #c13434;
+      background: #fff0f0;
+    }
+    
+    .dashboard-card.warning {
+      border-color: #ff9800;
+      background: #fff8e6;
+    }
+    
+    .dashboard-card.success {
+      border-color: #4caf50;
+      background: #e8f5e9;
+    }
+    
+    .alert-list {
+      margin-top: 1.5rem;
+    }
+    
+    .alert-item {
+      padding: 0.8rem;
+      margin-bottom: 0.6rem;
+      border-radius: 0.5rem;
+      border-left: 3px solid;
+      background: #ffffff;
+    }
+    
+    .alert-item.late {
+      border-left-color: #c13434;
+      background: #fff1f0;
+    }
+    
+    .alert-item.due-soon {
+      border-left-color: #ff9800;
+      background: #fff8e6;
+    }
+    
+    .alert-item-name {
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+    
+    .alert-item-details {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    
+    .stat-badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-left: 0.5rem;
+    }
+    
+    .stat-badge.late {
+      background: #c13434;
+      color: #ffffff;
+    }
+    
+    .stat-badge.due-soon {
+      background: #ff9800;
+      color: #ffffff;
+    }
+    
+    .stat-badge.ok {
+      background: #4caf50;
+      color: #ffffff;
+    }
+    /* ============================================
+       FILTRES & MENUS DÉROULANTS - INSPIRÉ HUBLOT (Élégant et fluide)
+       ============================================ */
+    
+    .filters-bar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-lg);
+      padding: var(--spacing-lg);
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      border: none;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      transition: all var(--transition-smooth);
+      animation: filtersFadeIn 0.6s ease-out;
+      position: relative;
+      overflow: visible;
+    }
+    
+    .filters-bar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.8s ease;
+    }
+    
+    .filters-bar:hover {
+      box-shadow: var(--shadow-xl);
+      transform: translateY(-2px);
+    }
+    
+    .filters-bar:hover::before {
+      left: 100%;
+    }
+    
+    @keyframes filtersFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-md);
+      align-items: center;
+    }
+    
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-xs);
+    }
+    
+    .filter-label {
+      font-size: var(--font-size-xs);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: var(--spacing-xs);
+    }
+    
+    .period-select {
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--font-size-base);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--transition-base);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23000000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right var(--spacing-md) center;
+      padding-right: calc(var(--spacing-md) * 2 + 12px);
+    }
+    
+    .period-select:hover {
+      background-color: var(--bg-secondary);
+    }
+    
+    .period-select:focus {
+      outline: none;
+      background-color: var(--bg-secondary);
+    }
+    
+    /* Menu déroulant Premium - Style Hublot raffiné */
+    .filter-trigger {
+      position: relative;
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--font-size-base);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      transition: all var(--transition-smooth);
+      min-width: 140px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      overflow: hidden;
+    }
+    
+    .filter-trigger::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.05), transparent);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    
+    .filter-trigger:hover {
+      background: rgba(245, 245, 245, 0.9);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+    
+    .filter-trigger:hover::before {
+      opacity: 1;
+    }
+    
+    .filter-trigger.active {
+      background: linear-gradient(135deg, var(--accent), rgba(0, 0, 0, 0.9));
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: var(--shadow-lg);
+      animation: filterActive 0.3s ease-out;
+    }
+    
+    @keyframes filterActive {
+      0% {
+        transform: scale(0.95);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+    
+    .filter-trigger::after {
+      content: '';
+      width: 12px;
+      height: 8px;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23000000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      transition: transform var(--transition-base);
+      margin-left: auto;
+    }
+    
+    .filter-trigger.active::after {
+      transform: rotate(180deg);
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+    
+    .filter-panel {
+      position: absolute;
+      top: calc(100% + var(--spacing-sm));
+      left: 0;
+      padding: var(--spacing-md);
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-2xl);
+      z-index: 2000;
+      min-width: 240px;
+      max-width: 320px;
+      max-height: 420px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      opacity: 0;
+      transform: translateY(-20px) scale(0.9) rotateX(-5deg);
+      pointer-events: none;
+      transition: all var(--transition-spring);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      transform-origin: top center;
+      perspective: 1000px;
+    }
+    
+    .filter-panel.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotateX(0deg);
+      pointer-events: all;
+      animation: panelSlideDown 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    @keyframes panelSlideDown {
+      0% {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.9) rotateX(-5deg);
+      }
+      50% {
+        transform: translateY(2px) scale(1.02) rotateX(1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotateX(0deg);
+      }
+    }
+    .filter-panel label {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-xs) var(--spacing-sm);
+      margin-bottom: var(--spacing-xs);
+      font-size: var(--font-size-sm);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+    }
+    
+    .filter-panel label:hover {
+      background: var(--bg-secondary);
+    }
+    
+    .filter-panel label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+    
+    .filter-panel-footer {
+      margin-top: var(--spacing-md);
+      padding-top: var(--spacing-md);
+      border-top: 1.5px solid var(--border-subtle);
+      text-align: right;
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      transition: all var(--transition-base);
+      border-radius: 8px;
+      padding: var(--spacing-sm);
+    }
+    
+    .filter-panel-footer:hover {
+      background: var(--bg-secondary);
+      color: var(--accent-hover);
+    }
+    /* ============================================
+       TAGS DE FILTRE - INSPIRÉ APPLE
+       ============================================ */
+    
+    .filter-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-xs);
+      margin-top: var(--spacing-sm);
+    }
+    
+    .filter-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: var(--font-size-xs);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    
+    .filter-tag:hover {
+      background: var(--surface);
+      border-color: var(--border-subtle);
+    }
+    
+    .filter-tag.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    
+    /* ============================================
+       NAVIGATION DE PAGE - INSPIRÉ APPLE
+       ============================================ */
+    
+    .page-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--spacing-md);
+      margin: var(--spacing-lg) 0;
+      padding: var(--spacing-md);
+      background: transparent;
+      border-radius: 12px;
+      border: none;
+    }
+    
+    .page-nav-btn {
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.6);
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: var(--font-size-lg);
+      color: var(--text-primary);
+      transition: all var(--transition-smooth);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    
+    .page-nav-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.1), transparent);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    
+    .page-nav-btn:hover {
+      background: linear-gradient(135deg, var(--accent), rgba(0, 0, 0, 0.9));
+      color: #ffffff;
+      transform: scale(1.15) rotate(5deg);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .page-nav-btn:hover::before {
+      opacity: 1;
+    }
+    
+    .page-nav-btn:active {
+      transform: scale(1.05) rotate(0deg);
+      transition: transform 0.1s;
+    }
+    
+    .page-nav-label {
+      font-size: var(--font-size-base);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    /* ============================================
+       TABLEAUX & CARTES - INSPIRÉ APPLE (Espacements généreux)
+       ============================================ */
+    
+    .table-wrapper {
+      border-radius: 20px;
+      border: 1px solid var(--border-subtle);
+      padding: var(--spacing-md);
+      overflow-x: auto;
+      overflow-y: visible;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-lg);
+      margin-bottom: var(--spacing-lg);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      transition: all var(--transition-smooth);
+      animation: tableFadeIn 0.7s ease-out;
+      position: relative;
+    }
+    
+    .table-wrapper::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.02));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity var(--transition-smooth);
+    }
+    
+    .table-wrapper:hover {
+      box-shadow: var(--shadow-xl);
+      transform: translateY(-2px);
+    }
+    
+    .table-wrapper:hover::before {
+      opacity: 1;
+    }
+    
+    @keyframes tableFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: var(--spacing-2xl);
+      margin-bottom: var(--spacing-xl);
+      transition: all var(--transition-smooth);
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+      animation: cardFadeIn 0.6s ease-out backwards;
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.6s ease;
+    }
+    
+    .card:hover::before {
+      left: 100%;
+    }
+    
+    .card:hover {
+      box-shadow: var(--shadow-2xl);
+      transform: translateY(-4px) scale(1.01);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+    
+    @keyframes cardFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Detailed view layout - Structure claire et organisée */
+    .tasks-grid {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      overflow-x: auto;
+      overflow-y: visible;
+    }
+    
+    .content-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      min-width: 0;
+      flex: 0 0 auto;
+    }
+
+    .name-block {
+      position: sticky;
+      left: 0;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      padding: var(--spacing-lg);
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      height: fit-content;
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+      overflow-x: visible;
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 200px;
+      align-self: flex-start;
+    }
+    
+    .name-block .meta-title {
+      font-size: var(--font-size-sm);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: var(--spacing-md);
+      padding-bottom: var(--spacing-sm);
+      border-bottom: 2px solid var(--border-subtle);
+    }
+    
+    .name-block table {
+      table-layout: auto;
+      width: max-content;
+      min-width: 200px;
+    }
+    
+    .name-block th {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: var(--spacing-sm) var(--spacing-sm);
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+      white-space: nowrap;
+      vertical-align: middle;
+      height: auto;
+      box-sizing: border-box;
+    }
+    
+    .name-block td {
+      padding: var(--spacing-sm) var(--spacing-sm);
+      border-bottom: 1px solid var(--border-light);
+      font-weight: 500;
+      min-height: 56px;
+      height: auto;
+      vertical-align: top;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      white-space: normal;
+      line-height: 1.4;
+      color: var(--text-primary);
+      font-size: var(--font-size-base);
+      width: max-content;
+      max-width: 400px;
+      display: table-cell;
+      box-sizing: border-box;
+    }
+    
+    .name-block tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    /* Alignement des lignes entre tous les blocs */
+    .name-block tbody tr,
+    .meta-table tbody tr,
+    .task-block table tbody tr {
+      min-height: 56px;
+      height: auto;
+      box-sizing: border-box;
+    }
+    
+    .name-block td,
+    .meta-table tbody td,
+    .task-block table tbody td {
+      min-height: 56px;
+      height: auto;
+      vertical-align: middle;
+      padding-top: var(--spacing-sm);
+      padding-bottom: var(--spacing-sm);
+      box-sizing: border-box;
+    }
+    
+    /* Ajustement spécifique pour name-block qui peut avoir du contenu multi-lignes */
+    .name-block td {
+      vertical-align: top;
+      padding-top: var(--spacing-sm);
+      padding-bottom: var(--spacing-sm);
+    }
+    
+    /* S'assurer que tous les tableaux ont la même structure de base */
+    .name-block table,
+    .meta-table,
+    .task-block table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .meta-block {
+      background: rgba(255, 255, 255, 0.9);
+      padding: var(--spacing-xl);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      overflow-x: auto;
+      overflow-y: visible;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 700px;
+      align-self: flex-start;
+    }
+    
+    .meta-block .meta-title {
+      font-size: var(--font-size-base);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: var(--spacing-lg);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 2px solid var(--border-subtle);
+    }
+
+    .meta-block table th,
+    .meta-block table td {
+      background: transparent;
+    }
+    
+    .meta-block table {
+      width: 100%;
+      min-width: 700px;
+    }
+
+    /* ============================================
+       TITRES DE SECTIONS - INSPIRÉ APPLE
+       ============================================ */
+    
+    .meta-title {
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: var(--spacing-md);
+      color: var(--text-secondary);
+    }
+
+    /* Container pour les task-blocks - maintenant dans le flux horizontal */
+    .tasks-blocks-container {
+      display: contents;
+    }
+
+    .task-block {
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: var(--spacing-lg);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-md);
+      overflow-x: auto;
+      overflow-y: visible;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: all var(--transition-smooth);
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 300px;
+      align-self: flex-start;
+    }
+    
+    .task-block:hover {
+      box-shadow: var(--shadow-xl);
+      transform: translateY(-2px);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .task-block-title {
+      font-size: var(--font-size-sm);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: var(--spacing-lg);
+      text-align: left;
+      border-bottom: 2px solid var(--border-subtle);
+      padding-bottom: var(--spacing-sm);
+      color: var(--text-primary);
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.95);
+      z-index: 10;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-sm);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      table-layout: fixed;
+    }
+    
+    .meta-table {
+      table-layout: auto;
+      width: auto;
+      min-width: 700px;
+    }
+    
+    /* S'assurer que les colonnes th et td ont la même largeur */
+    .meta-table th,
+    .meta-table td {
+      box-sizing: border-box;
+    }
+    
+    .meta-table th {
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      text-align: center;
+      padding: var(--spacing-sm) var(--spacing-xs);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      border-left: none;
+      border-right: none;
+      white-space: normal;
+      word-wrap: break-word;
+      line-height: 1.3;
+      background: rgba(250, 250, 250, 0.5);
+      vertical-align: middle;
+    }
+    
+    .meta-table td {
+      font-size: var(--font-size-sm);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      padding: var(--spacing-sm) var(--spacing-xs);
+      text-align: center;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      border-left: none;
+      border-right: none;
+      vertical-align: middle;
+    }
+    
+    .task-block table {
+      table-layout: auto;
+      width: auto;
+      min-width: 100%;
+    }
+    
+    .task-block table th {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      text-align: center;
+      padding: var(--spacing-sm) var(--spacing-xs);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      border-left: none;
+      border-right: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: rgba(250, 250, 250, 0.5);
+      vertical-align: middle;
+      box-sizing: border-box;
+    }
+    
+    .task-block table td {
+      font-size: var(--font-size-sm);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      padding: var(--spacing-sm) var(--spacing-xs);
+      text-align: center;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      border-left: none;
+      border-right: none;
+      vertical-align: middle;
+      box-sizing: border-box;
+    }
+
+    th, td {
+      vertical-align: middle;
+    }
+
+    .meta-name {
+      white-space: normal;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      max-width: 400px;
+      min-width: 200px;
+      overflow: visible;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+      font-size: var(--font-size-sm);
+      width: max-content;
+    }
+    
+    .meta-name > span:first-child {
+      display: inline;
+      width: auto;
+      max-width: 100%;
+    }
+    
+    .meta-name .status-badge {
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 0.5rem;
+    }
+    
+    /* Amélioration de la lisibilité des lignes */
+    .meta-table tbody tr,
+    .task-block table tbody tr {
+      transition: all var(--transition-fast);
+      background: transparent;
+    }
+    
+    .meta-table tbody tr:nth-child(even),
+    .task-block table tbody tr:nth-child(even) {
+      background: rgba(250, 250, 250, 0.3);
+    }
+    
+    .meta-table tbody tr:hover,
+    .task-block table tbody tr:hover {
+      background: rgba(245, 245, 245, 0.8) !important;
+    }
+    
+    .meta-table tbody tr:last-child td,
+    .task-block table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .meta-table td,
+    .meta-table th {
+      padding: var(--spacing-sm) var(--spacing-xs);
+      line-height: 1.4;
+      white-space: normal;
+      overflow: visible;
+      word-wrap: break-word;
+      border-left: none;
+      border-right: none;
+    }
+    
+    .meta-table th {
+      min-width: 80px;
+      border-left: none !important;
+      border-right: none !important;
+    }
+    
+    .meta-table td {
+      border-left: none !important;
+      border-right: none !important;
+    }
+    
+    .meta-table th:nth-child(1) { /* SIREN */
+      min-width: 120px;
+    }
+    
+    .meta-table th:nth-child(2) { /* Categ TVA */
+      min-width: 100px;
+    }
+    
+    .meta-table th:nth-child(3) { /* Rythme TVA */
+      min-width: 120px;
+    }
+    
+    .meta-table th:nth-child(4) { /* Ap. */
+      min-width: 60px;
+    }
+    
+    .meta-table th:nth-child(5) { /* Jour */
+      min-width: 90px;
+    }
+    
+    .meta-table th:nth-child(6) { /* Collaborateur */
+      min-width: 130px;
+    }
+    
+    .meta-table th.col-date { /* Date TVA */
+      min-width: 140px;
+    }
+    
+    .task-block table td,
+    .task-block table th {
+      padding: var(--spacing-sm) var(--spacing-xs);
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: auto;
+      min-width: 100px;
+    }
+    
+    .task-block table th {
+      width: auto;
+      min-width: 110px;
+    }
+    
+    .task-block table td {
+      width: auto;
+      min-width: 100px;
+    }
+
+    .meta-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 5;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      border-left: none;
+      border-right: none;
+    }
+    
+    .task-block table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 5;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      border-left: none;
+      border-right: none;
+    }
+
+    .meta-small {
+      font-size: var(--font-size-xs);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+    }
+
+    .col-date {
+      white-space: nowrap;
+    }
+
+    /* ============================================
+       SELECTS DE TÂCHES - INSPIRÉ APPLE
+       ============================================ */
+    
+    .task-select {
+      width: 100%;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: 6px;
+      border: none;
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      background: transparent;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      cursor: pointer;
+      transition: all var(--transition-base);
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23000000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right var(--spacing-sm) center;
+      padding-right: calc(var(--spacing-sm) * 2 + 12px);
+    }
+
+    .task-select:hover {
+      background-color: var(--bg-secondary);
+    }
+
+    .task-select:focus {
+      outline: none;
+      background-color: var(--bg-secondary);
+    }
+
+    .task-cell-inner {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* ============================================
+       ICÔNES DE COMMENTAIRE - INSPIRÉ APPLE
+       ============================================ */
+    
+    .comment-icon {
+      cursor: pointer;
+      font-size: var(--font-size-xs);
+      opacity: 0.6;
+      border-radius: 8px;
+      border: none;
+      padding: 6px 10px;
+      line-height: 1.2;
+      font-weight: 500;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all var(--transition-smooth);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .comment-icon::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.1), transparent);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    
+    .comment-icon:hover {
+      opacity: 1;
+      background: rgba(245, 245, 245, 0.8);
+      transform: scale(1.15) rotate(5deg);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .comment-icon:hover::before {
+      opacity: 1;
+    }
+
+    .comment-icon.has-comment {
+      opacity: 1;
+      background: linear-gradient(135deg, var(--accent), rgba(0, 0, 0, 0.9));
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+      animation: commentPulse 2s ease-in-out infinite;
+    }
+    
+    .comment-icon.has-comment:hover {
+      transform: scale(1.2) rotate(-5deg);
+      box-shadow: var(--shadow-md);
+    }
+    
+    @keyframes commentPulse {
+      0%, 100% {
+        box-shadow: var(--shadow-sm);
+      }
+      50% {
+        box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    .row-actions {
+      margin-bottom: var(--spacing-xl);
+      display: flex;
+      gap: var(--spacing-md);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================
+       BOUTONS - INSPIRÉ APPLE (Minimaliste et élégant)
+       ============================================ */
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spacing-sm) var(--spacing-lg);
+      font-size: var(--font-size-base);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all var(--transition-smooth);
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: none;
+      position: relative;
+      overflow: hidden;
+      animation: btnFadeIn 0.5s ease-out backwards;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.1), transparent);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), 
+                  height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.1), transparent);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    
+    .btn:hover::before {
+      width: 400px;
+      height: 400px;
+    }
+    
+    .btn:hover {
+      background: rgba(245, 245, 245, 0.8);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .btn:hover::after {
+      opacity: 1;
+    }
+    
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+      transition: transform 0.1s;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, rgba(0, 0, 0, 0.9) 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+    
+    .btn-primary::before {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent);
+    }
+    
+    .btn-primary::after {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-hover) 0%, rgba(0, 0, 0, 0.95) 100%);
+      color: #ffffff;
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    @keyframes btnFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(5px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .btn-danger {
+      background: var(--surface);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    
+    .btn-danger:hover {
+      background: rgba(255, 59, 48, 0.1);
+      border-color: var(--error);
+    }
+
+    /* Simplified monthly table */
+    .simple-table-wrapper {
+      border-radius: 1rem;
+      border: 1px solid var(--border-subtle);
+      padding: 0.6rem;
+      overflow: auto;
+      background: #ffffff;
+    }
+    #simpleTable {
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      width: 100%;
+      min-width: 1400px;
+    }
+    #simpleTable thead th {
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      z-index: 2;
+      text-align: center;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.35rem 0.4rem;
+    }
+    #simpleTable tbody td {
+      padding: 0.3rem 0.4rem;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      vertical-align: middle;
+    }
+    #simpleTable th.col-name, #simpleTable td.col-name {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #ffffff;
+      text-align: left;
+      padding-left: 0.4rem;
+      min-width: 220px;
+      white-space: nowrap;
+    }
+    #simpleTable th.col-infos, #simpleTable td.col-infos {
+      background: #f7f7f7;
+    }
+
+    .badge-rythme {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      padding: 4px 10px;
+      font-size: var(--font-size-xs);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+    }
+
+    /* Admin tables */
+    .admin-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .admin-block-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 0.4rem;
+      color: var(--text-muted);
+    }
+    
+    tbody tr:hover td {
+      background-color: #fafafa;
+    }
+.admin-table-wrapper {
+      border-radius: 0.9rem;
+      border: 1px solid var(--border-subtle);
+      padding: 0.6rem;
+      overflow: auto;
+      background: #ffffff;
+    }
+    .admin-table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 800px;
+      font-size: 0.76rem;
+    }
+    .admin-table th {
+      text-align: left;
+      padding: 0.3rem 0.4rem;
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 500;
+    }
+    .admin-table td {
+      padding: 0.25rem 0.4rem;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      vertical-align: middle;
+    }
+    .admin-table input, .admin-table select {
+      width: 100%;
+      padding: 0.1rem 0.3rem;
+      font-size: 0.75rem;
+      border-radius: 0.3rem;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .hidden {
+      display: none;
+    }
+    
+    /* Animations de transition entre vues */
+    section[id^="view-"] {
+      animation: viewFadeIn 0.5s ease-out;
+    }
+    
+    section[id^="view-"].hidden {
+      animation: viewFadeOut 0.3s ease-in forwards;
+    }
+    
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    
+    @keyframes viewFadeOut {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.98);
+        filter: blur(4px);
+      }
+    }
+    
+    /* Animation pour les éléments qui apparaissent */
+    .meta-block, .task-block, .name-block {
+      animation: blockFadeIn 0.6s ease-out backwards;
+    }
+    
+    .meta-block { animation-delay: 0.1s; }
+    .task-block:nth-of-type(1) { animation-delay: 0.15s; }
+    .task-block:nth-of-type(2) { animation-delay: 0.2s; }
+    .task-block:nth-of-type(3) { animation-delay: 0.25s; }
+    .task-block:nth-of-type(4) { animation-delay: 0.3s; }
+    .task-block:nth-of-type(5) { animation-delay: 0.35s; }
+    
+    @keyframes blockFadeIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    
+    /* Animation pour les badges de statut */
+    .status-badge {
+      animation: badgePulse 0.5s ease-out;
+    }
+    
+    @keyframes badgePulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.1);
+      }
+    }
+    
+    /* Animation pour les selects */
+    .task-select, .period-select {
+      transition: all var(--transition-smooth);
+    }
+    
+    .task-select:hover, .period-select:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .task-select:focus, .period-select:focus {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+  
+    /* ============================================
+       LIGNES AVEC STATUT - INSPIRÉ APPLE (Subtile avec animations)
+       ============================================ */
+    
+    .row-late td {
+      background: rgba(220, 53, 69, 0.02) !important;
+      border-left: 1px solid rgba(220, 53, 69, 0.2);
+    }
+    
+    .row-due-soon td {
+      background: rgba(255, 193, 7, 0.02) !important;
+      border-left: 1px solid rgba(255, 193, 7, 0.2);
+    }
+    
+    /* S'assurer que les bordures verticales ne sont pas visibles */
+    .row-late td,
+    .row-due-soon td {
+      border-right: none !important;
+    }
+    
+    tbody tr {
+      transition: all var(--transition-smooth);
+      border-bottom: 1px solid var(--border-light);
+      animation: rowFadeIn 0.4s ease-out backwards;
+      position: relative;
+    }
+    
+    tbody tr:nth-child(1) { animation-delay: 0.05s; }
+    tbody tr:nth-child(2) { animation-delay: 0.1s; }
+    tbody tr:nth-child(3) { animation-delay: 0.15s; }
+    tbody tr:nth-child(4) { animation-delay: 0.2s; }
+    tbody tr:nth-child(5) { animation-delay: 0.25s; }
+    tbody tr:nth-child(n+6) { animation-delay: 0.3s; }
+    
+    tbody tr::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.03), transparent);
+      transition: width var(--transition-smooth);
+    }
+    
+    tbody tr:hover {
+      transform: translateX(4px) scale(1.002);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    
+    tbody tr:hover::before {
+      width: 4px;
+    }
+    
+    tbody tr:hover td {
+      background-color: rgba(250, 250, 250, 0.8) !important;
+    }
+    
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+    
+    @keyframes rowFadeIn {
+      from {
+        opacity: 0;
+        transform: translateX(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    /* ============================================
+       BADGES & STATUTS - INSPIRÉ APPLE (Minimaliste)
+       ============================================ */
+    
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-left: var(--spacing-sm);
+      transition: all var(--transition-smooth);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid transparent;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    
+    .status-badge::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), transparent);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    
+    .status-badge:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .status-badge:hover::before {
+      opacity: 1;
+    }
+    
+    .status-badge.late {
+      background: linear-gradient(135deg, rgba(220, 53, 69, 0.15), rgba(220, 53, 69, 0.1));
+      color: var(--error);
+      border-color: rgba(220, 53, 69, 0.3);
+      box-shadow: 0 0 12px rgba(220, 53, 69, 0.2);
+      animation: badgePulse 2s ease-in-out infinite;
+    }
+    
+    .status-badge.due-soon {
+      background: linear-gradient(135deg, rgba(255, 193, 7, 0.15), rgba(255, 193, 7, 0.1));
+      color: #b8860b;
+      border-color: rgba(255, 193, 7, 0.3);
+      box-shadow: 0 0 10px rgba(255, 193, 7, 0.15);
+    }
+    
+    .status-badge.ok {
+      background: linear-gradient(135deg, rgba(40, 167, 69, 0.15), rgba(40, 167, 69, 0.1));
+      color: var(--success);
+      border-color: rgba(40, 167, 69, 0.3);
+      box-shadow: 0 0 10px rgba(40, 167, 69, 0.15);
+    }
+    
+    .status-badge.pending {
+      background: linear-gradient(135deg, var(--bg-secondary), rgba(245, 245, 245, 0.8));
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+    }
+    
+    /* ============================================
+       SCROLLBARS - PREMIUM (Ultra subtiles avec animations)
+       ============================================ */
+    
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.02);
+      border-radius: 10px;
+      margin: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.15));
+      border-radius: 10px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+      transition: all var(--transition-smooth);
+      position: relative;
+    }
+    
+    ::-webkit-scrollbar-thumb::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.25));
+      background-clip: padding-box;
+      transform: scale(1.1);
+    }
+    
+    ::-webkit-scrollbar-thumb:hover::before {
+      opacity: 1;
+    }
+    
+    ::-webkit-scrollbar-thumb:active {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.3));
+    }
+    
+    /* ============================================
+       ANIMATIONS & TRANSITIONS PREMIUM
+       ============================================ */
+    
+    * {
+      transition-property: background-color, border-color, color, opacity, transform, box-shadow, filter;
+      transition-duration: var(--transition-base);
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    /* Micro-animations premium */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Animation de chargement */
+    @keyframes shimmer {
+      0% {
+        background-position: -1000px 0;
+      }
+      100% {
+        background-position: 1000px 0;
+      }
+    }
+    
+    .loading-shimmer {
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.05) 0%,
+        rgba(0, 0, 0, 0.1) 50%,
+        rgba(0, 0, 0, 0.05) 100%
+      );
+      background-size: 1000px 100%;
+      animation: shimmer 2s infinite;
+    }
+    
+    /* Animation de pulse pour les éléments importants */
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.8;
+        transform: scale(1.05);
+      }
+    }
+    
+    .pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    /* Animation de shake pour les erreurs */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+    
+    .shake {
+      animation: shake 0.5s ease-in-out;
+    }
+    
+    /* Animation de bounce pour les succès */
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .bounce {
+      animation: bounce 0.6s ease-in-out;
+    }
+    
+    /* ============================================
+       RESPONSIVE - MOBILE
+       ============================================ */
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      
+      .shell {
+        margin-left: 0;
+        padding: var(--spacing-lg);
+      }
+      
+      .filters-bar {
+        padding: var(--spacing-md);
+      }
+      
+      .shell-title {
+        font-size: var(--font-size-2xl);
+      }
+    }
+</style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">Cabinet TVA</div>
+        <div class="sidebar-title">Échéancier</div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-nav-item active" data-view="detaillee">Gestion clients</button>
+        <button class="sidebar-nav-item" data-view="mensuelle">Vue mensuelle</button>
+        <button class="sidebar-nav-item" data-view="dashboard">Dashboard</button>
+        <button class="sidebar-nav-item" data-view="import">Import clients</button>
+        <button class="sidebar-nav-item" data-view="admin">Administration</button>
+      </nav>
+    </aside>
+    <div class="shell">
+      <header class="shell-header">
+        <h1 class="shell-title">Échéancier TVA</h1>
+        <div class="shell-subtitle">Vue complète (détaillée &amp; mensuelle)</div>
+        <div class="header-nav">
+          <div class="view-toggle">
+            <span>Vue :</span>
+            <button class="view-toggle-btn active" data-view="detaillee">Détaillée</button>
+            <button class="view-toggle-btn" data-view="mensuelle">Mensuelle</button>
+          </div>
+          <button class="admin-toggle-btn admin-toggle" id="adminToggleBtn">
+            <span id="adminToggleText">Administration</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="view-tabs" style="display: none;">
+        <button class="view-tab active" data-view="detaillee">Vue détaillée</button>
+        <button class="view-tab" data-view="mensuelle">Vue mensuelle</button>
+        <button class="view-tab" data-view="admin">Admin</button>
+      </div>
+
+    <div class="filters-bar">
+      <div class="filters-row">
+        <div class="filter-group">
+          <div class="filter-label">Période</div>
+          <div style="display: flex; gap: var(--spacing-sm);">
+            <select id="periodMonthSelect" class="period-select"></select>
+            <select id="periodYearSelect" class="period-select"></select>
+          </div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-label">Filtres</div>
+          <div class="filters-row" style="margin-top: 0;">
+            <div class="filter" data-filter="categ_tva" style="position: relative;">
+              <button class="filter-trigger" type="button">Categ TVA</button>
+            </div>
+            <div class="filter" data-filter="rythme_tva" style="position: relative;">
+              <button class="filter-trigger" type="button">Rythme TVA</button>
+            </div>
+            <div class="filter" data-filter="ap" style="position: relative;">
+              <button class="filter-trigger" type="button">Ap.</button>
+            </div>
+            <div class="filter" data-filter="date_tva" style="position: relative;">
+              <button class="filter-trigger" type="button">Date TVA</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="view-detaillee">
+      <div class="row-actions">
+        <button class="btn btn-primary" id="addRowBtn">Ajouter une ligne</button>
+        <button class="btn" id="exportCsvBtn">Exporter en CSV</button>
+        <span class="meta-small">Les données sont stockées en mémoire dans le navigateur (pas de sauvegarde serveur).</span>
+      </div>
+
+      <div class="pagination-controls" style="display: flex; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-lg); padding: var(--spacing-md); background: rgba(255, 255, 255, 0.9); border-radius: 12px; border: 1px solid var(--border-subtle);">
+        <button class="btn" id="paginationPrevBtn" disabled>&#8592; Précédent</button>
+        <span class="pagination-info" id="paginationInfo">Page 1 sur 1</span>
+        <button class="btn" id="paginationNextBtn" disabled>Suivant &#8594;</button>
+        <span class="meta-small" style="margin-left: auto;">30 éléments par page</span>
+      </div>
+
+      <div class="page-nav">
+        <button type="button" class="page-nav-btn" id="pagePrevBtn">&#8592;</button>
+        <span class="page-nav-label" id="pageNavLabel">INFOS + CYCLE</span>
+        <button type="button" class="page-nav-btn" id="pageNextBtn">&#8594;</button>
+        <button type="button" class="page-nav-btn" id="toggleInfosBtn" title="Masquer/Afficher les Infos" style="margin-left: 1rem;">ℹ</button>
+      </div>
+
+      <div class="table-wrapper">
+        <div class="tasks-grid" id="tasksGrid">
+          <div class="name-block">
+            <div class="meta-title">Dossiers</div>
+            <table class="meta-table">
+              <thead>
+                <tr>
+                  <th>Nom</th>
+                </tr>
+              </thead>
+              <tbody id="nameBody"></tbody>
+            </table>
+          </div>
+
+          <div class="meta-block">
+            <div class="meta-title">Informations</div>
+            <table class="meta-table">
+              <thead>
+                <tr>
+                  <th>SIREN</th>
+                  <th>Categ TVA</th>
+                  <th>Rythme TVA</th>
+                  <th>Ap.</th>
+                  <th>Jour</th>
+                  <th>Collaborateur</th>
+                  <th class="col-date">Date TVA</th>
+                </tr>
+              </thead>
+              <tbody id="metaBody"></tbody>
+            </table>
+          </div>
+
+          <div class="task-block" data-category="Cycle bancaire">
+            <div class="task-block-title">Cycle bancaire</div>
+            <table>
+              <thead>
+                <tr id="head-cycle"></tr>
+              </thead>
+              <tbody id="body-cycle"></tbody>
+            </table>
+          </div>
+
+          <div class="task-block" data-category="Révision mensuelle">
+            <div class="task-block-title">Révision mensuelle</div>
+            <table>
+              <thead>
+                <tr id="head-revision"></tr>
+              </thead>
+              <tbody id="body-revision"></tbody>
+            </table>
+          </div>
+
+          <div class="task-block" data-category="TVA">
+            <div class="task-block-title">TVA</div>
+            <table>
+              <thead>
+                <tr id="head-tva"></tr>
+              </thead>
+              <tbody id="body-tva"></tbody>
+            </table>
+          </div>
+
+          <div class="task-block" data-category="Contrôle">
+            <div class="task-block-title">Contrôle</div>
+            <table>
+              <thead>
+                <tr id="head-controle"></tr>
+              </thead>
+              <tbody id="body-controle"></tbody>
+            </table>
+          </div>
+
+          <div class="task-block" data-category="Déclaration">
+            <div class="task-block-title">Déclaration</div>
+            <table>
+              <thead>
+                <tr id="head-declaration"></tr>
+              </thead>
+              <tbody id="body-declaration"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-mensuelle" class="hidden">
+      <div class="simple-table-wrapper">
+        <table id="simpleTable">
+          <thead>
+            <tr>
+              <th class="col-name">Nom</th>
+              <th class="col-infos">SIREN</th>
+              <th class="col-infos">Rythme</th>
+              <th class="col-infos">Date TVA</th>
+              <th colspan="2">Préparation TVA</th>
+              <th colspan="2">Déclaration</th>
+            </tr>
+            <tr>
+              <th></th>
+              <th></th>
+              <th></th>
+              <th>Échéance</th>
+              <th>CA3 prête</th>
+              <th>Cadrage TVA</th>
+              <th>Paiement / crédit</th>
+              <th>Validation client</th>
+            </tr>
+          </thead>
+          <tbody id="simpleBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-dashboard" class="hidden">
+      <div class="admin-section">
+        <div id="dashboardContent">
+          <!-- Le contenu sera généré dynamiquement -->
+        </div>
+      </div>
+    </section>
+
+    <section id="view-import" class="hidden">
+      <div class="admin-section">
+        <div>
+          <div class="admin-block-title">Import de clients</div>
+          <div style="margin-bottom: 1.5rem; padding: 1rem; background: #f5f5f7; border-radius: 0.5rem; border: 1px solid var(--border-subtle);">
+            <p style="margin: 0 0 1rem 0; font-size: 0.85rem; line-height: 1.5;">
+              Importez vos clients depuis un fichier CSV. Téléchargez d'abord le template pour connaître le format attendu.
+            </p>
+            <div class="row-actions" style="margin-bottom: 0; align-items: center; flex-wrap: wrap; gap: 0.8rem;">
+              <button class="btn btn-primary" id="downloadTemplateBtn" type="button">
+                📥 Télécharger le template CSV
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1.5rem; padding: 1rem; background: #ffffff; border-radius: 0.5rem; border: 1px solid var(--border-subtle);">
+            <div class="admin-block-title" style="margin-bottom: 0.8rem;">Importer un fichier CSV</div>
+            <div class="row-actions" style="margin-bottom: 0.6rem; align-items: center; flex-wrap: wrap; gap: 0.8rem;">
+              <input type="file" id="clientsCsvInput" accept=".csv,text/csv" style="font-size:0.72rem;">
+              <button class="btn btn-primary" id="importClientsCsvBtn" type="button">Importer CSV</button>
+            </div>
+            <div style="margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid var(--border-subtle);">
+              <div class="admin-block-title" style="margin-bottom: 0.8rem;">Exporter les clients existants</div>
+              <button class="btn" id="exportClientsCsvBtn" type="button">Exporter CSV</button>
+            </div>
+          </div>
+
+          <div id="importResult" style="display: none; padding: 1rem; border-radius: 0.5rem; margin-top: 1rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="admin-section-wrapper collapsed" id="adminSectionWrapper">
+      <section id="view-admin">
+        <div class="admin-section">
+          <div>
+            <div class="admin-block-title">Clients</div>
+            <div class="admin-table-wrapper">
+              <table class="admin-table" id="adminClientsTable">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>SIREN</th>
+                    <th>Categ TVA</th>
+                    <th>Rythme TVA</th>
+                    <th>Code TVA</th>
+                    <th>Ap.</th>
+                    <th>Jour</th>
+                    <th>Date TVA</th>
+                    <th>Collaborateur</th>
+                    <th>Supprimer</th>
+                  </tr>
+                </thead>
+                <tbody id="adminClientsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="admin-block-title">Listes déroulantes (tâches)</div>
+            <div class="admin-table-wrapper">
+              <table class="admin-table" id="adminTasksTable">
+                <thead>
+                  <tr>
+                    <th>Catégorie</th>
+                    <th>Tâche</th>
+                    <th>Type</th>
+                    <th>Choix (séparés par des virgules)</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTasksBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="admin-block-title">Exigibilité TVA</div>
+            <div class="row-actions" style="margin-bottom:0.6rem; align-items:center; flex-wrap:wrap;">
+              <span class="meta-small">Importer / ajuster la table d'exigibilité TVA via CSV.</span>
+              <input type="file" id="exigCsvInput" accept=".csv,text/csv" style="font-size:0.72rem;">
+              <button class="btn" id="importExigCsvBtn" type="button">Importer CSV</button>
+              <button class="btn" id="exportExigCsvBtn" type="button">Exporter CSV</button>
+            </div>
+            <div class="admin-table-wrapper">
+              <table class="admin-table" id="adminExigTable">
+                <thead>
+                  <tr>
+                    <th>Code TVA</th>
+                    <th>Forme de société</th>
+                    <th>Département</th>
+                    <th>Plage client</th>
+                    <th>Jour d'exigibilité</th>
+                  </tr>
+                </thead>
+                <tbody id="adminExigBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    const tasksMeta = [
+      { id: "cycle_releve", label: "Relevé bancaire m-1", category: "Cycle bancaire", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "cycle_rappro", label: "Rappro bancaire m-1", category: "Cycle bancaire", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "cycle_affectation", label: "Affectation des flux m-1", category: "Cycle bancaire", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "cycle_check47", label: "Check #47", category: "Cycle bancaire", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+
+      { id: "rev_saisie", label: "Saisie factures", category: "Révision mensuelle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "rev_401", label: "Revue #401", category: "Révision mensuelle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "rev_411", label: "Revue #411", category: "Révision mensuelle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "rev_paie", label: "OD de Paie", category: "Révision mensuelle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "rev_maj_suspens", label: "MAJ pièces en suspens", category: "Révision mensuelle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+
+      { id: "tva_apurement", label: "Apurement M-1", category: "TVA", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "tva_ca3", label: "CA3 prête", category: "TVA", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "tva_cadrage", label: "Cadrage TVA", category: "TVA", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "tva_compta_od", label: "Compta OD", category: "TVA", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+
+      { id: "ctrl_prete", label: "Prete pour revue", category: "Contrôle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "ctrl_commentaire_jpo", label: "Commentaire JPO", category: "Contrôle", type: "text" },
+      { id: "ctrl_validation_jpo", label: "Validation JPO", category: "Contrôle", type: "list", choices: ["", "OK", "En attente", "Refus"] },
+
+      { id: "decl_paiement", label: "Paiement / crédit", category: "Déclaration", type: "list", choices: ["", "Payé", "À payer", "Crédit"] },
+      { id: "decl_validation_client", label: "Validation client", category: "Déclaration", type: "list", choices: ["", "OK", "En attente"] },
+      { id: "decl_envoi_edi", label: "Envoi EDI", category: "Déclaration", type: "list", choices: ["", "OK", "À faire"] },
+      { id: "decl_check_jpo", label: "Check JPO", category: "Déclaration", type: "list", choices: ["", "OK", "À faire"] },
+      { id: "decl_commentaire_mois", label: "Commentaire du mois", category: "Déclaration", type: "text" }
+    ];
+
+
+    const exigibiliteTVA = [
+      { code: "EI1", forme: "EI", departement: "Paris et départements des Hauts-de-Seine, de la Seine-Saint-Denis et du Val-de-Marne", lettre: "A à H", jour: 15 },
+      { code: "EI2", forme: "EI", departement: "Paris et départements des Hauts-de-Seine, de la Seine-Saint-Denis et du Val-de-Marne", lettre: "I à Z", jour: 17 },
+      { code: "EI3", forme: "EI", departement: "Autres départements", lettre: "A à H", jour: 16 },
+      { code: "EI4", forme: "nan", departement: "Autres départements", lettre: "I à Z", jour: 19 },
+      { code: "HSA1", forme: "Hors SAS et EI", departement: "Paris et départements des Hauts-de-Seine, de la Seine-Saint-Denis et du Val-de-Marne", lettre: "00 à 68 inclus", jour: 19 },
+      { code: "HSA2", forme: "Hors SAS et EI", departement: "Paris et départements des Hauts-de-Seine, de la Seine-Saint-Denis et du Val-de-Marne", lettre: "69 à 78 inclus", jour: 20 },
+      { code: "HSA3", forme: "Hors SAS et EI", departement: "Paris et départements des Hauts-de-Seine, de la Seine-Saint-Denis et du Val-de-Marne", lettre: "79 à 99 inclus", jour: 21 },
+      { code: "HSA4", forme: "Hors SAS et EI", departement: "Autres départements", lettre: "Tous", jour: 21 },
+      { code: "SA1", forme: "SAS", departement: "Paris et départements des Hauts-de-Seine, de la Seine-Saint-Denis et du Val-de-Marne", lettre: "00 à 74 inclus", jour: 23 },
+      { code: "SA2", forme: "SAS", departement: "Paris et départements des Hauts-de-Seine, de la Seine-Saint-Denis et du Val-de-Marne", lettre: "75 à 99 inclus", jour: 24 },
+      { code: "SA2", forme: "SAS", departement: "Autres départements", lettre: "Tous", jour: 24 }
+    ];
+
+    let clients = [
+      {
+        name: "Aliabdou Fanny",
+        cat: "",
+        statut: "",
+        siren: "833059587",
+        categ_tva: "EI",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-17 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Aurand Alice",
+        cat: "",
+        statut: "",
+        siren: "812651164",
+        categ_tva: "EI",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-17 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Cascales Liv",
+        cat: "",
+        statut: "",
+        siren: "918570334",
+        categ_tva: "EI",
+        rythme_tva: "En franchise ?",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Clottent Isabel",
+        cat: "",
+        statut: "",
+        siren: "923233134",
+        categ_tva: "EI",
+        rythme_tva: "",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "De Montalembert Justine",
+        cat: "",
+        statut: "",
+        siren: "788499481",
+        categ_tva: "EI",
+        rythme_tva: "Annuelle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "De Montalembert Louise",
+        cat: "IDL",
+        statut: "",
+        siren: "801851288",
+        categ_tva: "EI",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-17 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Delmas Gino",
+        cat: "",
+        statut: "",
+        siren: "750054272",
+        categ_tva: "EI",
+        rythme_tva: "Trimestrielle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Elkaim Hugo",
+        cat: "",
+        statut: "",
+        siren: "825312002",
+        categ_tva: "EI",
+        rythme_tva: "Annuelle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Farrugia Enzo",
+        cat: "IDL",
+        statut: "",
+        siren: "889599395",
+        categ_tva: "EI",
+        rythme_tva: "Annuelle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Felix Didier",
+        cat: "",
+        statut: "",
+        siren: "432441244",
+        categ_tva: "EI",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-17 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Georget Louis",
+        cat: "",
+        statut: "",
+        siren: "790039242",
+        categ_tva: "EI",
+        rythme_tva: "Annuelle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Govare Constance",
+        cat: "",
+        statut: "",
+        siren: "809870256",
+        categ_tva: "EI",
+        rythme_tva: "Annuelle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Kayayan  Fiona Yumi",
+        cat: "IDL",
+        statut: "",
+        siren: "819655119",
+        categ_tva: "EI",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-17 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Lopez Constanza",
+        cat: "",
+        statut: "",
+        siren: "811291020",
+        categ_tva: "EI",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-17 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Neuilly Marine",
+        cat: "IDL",
+        statut: "",
+        siren: "532343761",
+        categ_tva: "EI",
+        rythme_tva: "Trimestrielle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Parisot Maitée",
+        cat: "",
+        statut: "",
+        siren: "839436979",
+        categ_tva: "EI",
+        rythme_tva: "Annuelle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Reille Agathe",
+        cat: "",
+        statut: "",
+        siren: "841337454",
+        categ_tva: "EI",
+        rythme_tva: "Annuelle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Tissot Louise",
+        cat: "",
+        statut: "",
+        siren: "792673410",
+        categ_tva: "EI",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-17 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Antoine Lebas",
+        cat: "",
+        statut: "",
+        siren: "804318749",
+        categ_tva: "EI",
+        rythme_tva: "",
+        ap: "",
+        jour: "",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "A.DEL",
+        cat: "TMA",
+        statut: "",
+        siren: "979462363",
+        categ_tva: "SARL",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Vendredi",
+        date_tva: "2025-11-21 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "B & M",
+        cat: "IDL",
+        statut: "",
+        siren: "804829377",
+        categ_tva: "SARL",
+        rythme_tva: "Trimestrielle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Belier Sarl",
+        cat: "",
+        statut: "",
+        siren: "902781442",
+        categ_tva: "SARL",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Vendredi",
+        date_tva: "2025-11-21 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "E.J.O",
+        cat: "IDL",
+        statut: "",
+        siren: "842283084",
+        categ_tva: "SARL",
+        rythme_tva: "Trimestrielle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "SARL A.DEL",
+        cat: "TMA",
+        statut: "",
+        siren: "813872242",
+        categ_tva: "SARL",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Vendredi",
+        date_tva: "2025-11-21 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "SARL PDB",
+        cat: "IDL",
+        statut: "",
+        siren: "809825656",
+        categ_tva: "SARL",
+        rythme_tva: "Annuelle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "SAS 5A",
+        cat: "",
+        statut: "",
+        siren: "833446001",
+        categ_tva: "SAS",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-24 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "SAS BMA",
+        cat: "",
+        statut: "",
+        siren: "913210332",
+        categ_tva: "SAS",
+        rythme_tva: "Annuelle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "E-BMA",
+        cat: "",
+        statut: "",
+        siren: "912781702",
+        categ_tva: "SAS",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-24 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "J.B.",
+        cat: "IDL",
+        statut: "",
+        siren: "921552071",
+        categ_tva: "SAS",
+        rythme_tva: "Trimestrielle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Les Cuisines De Famille",
+        cat: "HMO",
+        statut: "",
+        siren: "980903363",
+        categ_tva: "SAS",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-24 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Lmadam Prod",
+        cat: "HMO",
+        statut: "",
+        siren: "920442498",
+        categ_tva: "SAS",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-24 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "DWT",
+        cat: "HMO",
+        statut: "",
+        siren: "902519867",
+        categ_tva: "SAS",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-24 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Marie Ringenbach",
+        cat: "na",
+        statut: "",
+        siren: "838903276",
+        categ_tva: "SAS",
+        rythme_tva: "Annuelle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Roggsen",
+        cat: "??",
+        statut: "",
+        siren: "817516263",
+        categ_tva: "SAS",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-24 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Studio MFP",
+        cat: "TMA",
+        statut: "",
+        siren: "928419605",
+        categ_tva: "SAS",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-24 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Skillers",
+        cat: "TMA",
+        statut: "",
+        siren: "931548218",
+        categ_tva: "SAS",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-24 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Sophie + Faulkner",
+        cat: "TMA",
+        statut: "",
+        siren: "822614822",
+        categ_tva: "SAS",
+        rythme_tva: "Annuelle",
+        ap: "na",
+        jour: "na",
+        date_tva: "na",
+        tasks: {},
+        taskNotes: {}
+      },
+      {
+        name: "Tek care",
+        cat: "IDL",
+        statut: "",
+        siren: "898517228",
+        categ_tva: "SAS",
+        rythme_tva: "Mensuelle",
+        ap: "ok",
+        jour: "Lundi",
+        date_tva: "2025-11-24 00:00:00",
+        tasks: {},
+        taskNotes: {}
+      }
+    ];
+
+    const filterConfig = [
+      { key: "categ_tva", label: "Catégorie TVA", triggerId: "categ_tva" },
+      { key: "rythme_tva", label: "Rythme TVA", triggerId: "rythme_tva" },
+      { key: "ap", label: "Ap.", triggerId: "ap" },
+      { key: "date_tva", label: "Date TVA", triggerId: "date_tva" },
+    ];
+
+    const activeFilters = {
+      categ_tva: new Set(),
+      rythme_tva: new Set(),
+      ap: new Set(),
+      date_tva: new Set(),
+    };
+
+    let detailedCategoryIndex = 0;
+    const categoriesOrder = ["Cycle bancaire", "Révision mensuelle", "TVA", "Contrôle", "Déclaration"];
+    let tasksByCategory = {};
+
+    function buildHeaders() {
+      tasksByCategory = categoriesOrder.reduce((acc, cat) => {
+        acc[cat] = tasksMeta.filter(t => t.category === cat);
+        return acc;
+      }, {});
+
+      categoriesOrder.forEach(cat => {
+        const head = document.getElementById("head-" + getCategoryShortId(cat));
+        if (!head) return;
+        head.innerHTML = tasksByCategory[cat].map(t => `<th>${t.label}</th>`).join("");
+      });
+    }
+
+    // Export CSV (detailed)
+    function exportCsv() {
+      const sep = ";";
+      const filtered = getFilteredClients();
+      if (!filtered.length) return alert("Aucune donnée à exporter.");
+
+      const headers = [
+        "Nom", "SIREN", "Categ TVA", "Rythme TVA", "Ap.", "Jour", "Date TVA", "Collaborateur"
+      ];
+      tasksMeta.forEach(t => headers.push(t.label + " - Statut", t.label + " - Note"));
+
+      const lines = [];
+      lines.push(headers.join(sep));
+
+      filtered.forEach(client => {
+        const base = [
+          client.name || "",
+          client.siren || "",
+          client.categ_tva || "",
+          client.rythme_tva || "",
+          computeApForClient(client),
+          client.jour || "",
+          getCurrentDateTvaRaw(client),
+          client.collaborateur || ""
+        ];
+
+        tasksMeta.forEach(t => {
+          base.push(client.tasks[t.id] || "");
+          base.push(client.taskNotes[t.id] || "");
+        });
+
+        const line = base.map(v => {
+          const s = String(v).replace(/"/g, '""');
+          if (s.includes(sep) || s.includes("\n")) {
+            return `"${s}"`;
+          }
+          return s;
+        });
+
+        lines.push(line.join(sep));
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `echeancier_tva_${currentYear}_${currentMonth}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // --- Helper functions for dates and status ---
+    function formatDateFRLong(dateStr) {
+      if (!dateStr) return "";
+      let dt = dateStr;
+      if (dt.includes(" ")) { dt = dt.split(" ")[0]; }
+      if (!dt.includes("-")) return dt;
+
+      const [y, m, d] = dt.split("-");
+      const mois = [
+        "", "janvier", "février", "mars", "avril", "mai", "juin",
+        "juillet", "août", "septembre", "octobre", "novembre", "décembre"
+      ];
+      const mi = parseInt(m, 10);
+      const di = parseInt(d, 10);
+      if (!mi || !di) return dateStr;
+      return di + " " + mois[mi] + " " + y;
+    }
+
+    let currentMonth = (new Date()).getMonth() + 1;
+    let currentYear = (new Date()).getFullYear();
+    
+    // Pagination
+    let currentPage = 1;
+    const itemsPerPage = 30;
+
+    function initCurrentPeriodFromData() {
+      const sample = clients.find(c => c.date_tva && /\d{4}-\d{2}-\d{2}/.test(c.date_tva));
+      if (!sample) return;
+      let dt = sample.date_tva;
+      if (dt.includes(" ")) { dt = dt.split(" ")[0]; }
+      const parts = dt.split("-");
+      if (parts.length >= 2) {
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        if (y) currentYear = y;
+        if (m) currentMonth = m;
+      }
+    }
+
+
+    function getCurrentDateTvaRaw(client) {
+      // Calcule la date d'exigibilité TVA à partir du Code TVA et de la table exigibiliteTVA
+      // Si pas de code TVA, essaie d'extraire le jour de la date manuelle et l'applique au mois/année actuel
+      
+      const codeTva = (client.code_tva || "").toUpperCase().trim();
+      
+      // Si on a un code TVA, on essaie de trouver la règle correspondante
+      if (codeTva) {
+        const matchingRule = exigibiliteTVA.find(r => r.code.toUpperCase() === codeTva);
+        if (matchingRule && matchingRule.jour) {
+          // On calcule la date automatiquement à partir du jour de la règle
+          const day = matchingRule.jour;
+          const m = String(currentMonth).padStart(2, '0');
+          const d = String(day).padStart(2, '0');
+          return currentYear + "-" + m + "-" + d;
+        }
+      }
+      
+      // Si pas de code TVA ou règle non trouvée, on essaie d'extraire le jour de la date manuelle
+      let manualDate = client.date_tva || "";
+      if (manualDate.includes(" ")) { manualDate = manualDate.split(" ")[0]; }
+      if (manualDate === "na" || !manualDate) return "";
+      
+      // Si on a une date manuelle au format YYYY-MM-DD, on extrait le jour et on l'applique au mois/année actuel
+      const dateMatch = manualDate.match(/^\d{4}-(\d{2})-(\d{2})$/);
+      if (dateMatch) {
+        const day = dateMatch[2];
+        const m = String(currentMonth).padStart(2, '0');
+        return currentYear + "-" + m + "-" + day;
+      }
+      
+      // Sinon, on retourne la date manuelle telle quelle
+      return manualDate;
+    }
+
+    // Statut TVA d'un client par rapport à la date d'échéance et au check JPO
+    // Renvoie "ok", "late", "due-soon", "pending" ou "none".
+    function getTvaStatus(client) {
+      const rawDate = getCurrentDateTvaRaw(client);
+      const checkVal = ((client.tasks && client.tasks["decl_check_jpo"]) || "").trim().toUpperCase();
+
+      if (!rawDate) {
+        return "none";
+      }
+
+      if (checkVal === "OK") {
+        return "ok";
+      }
+
+      const today = new Date();
+      const due = new Date(rawDate);
+
+      // On s'assure que la comparaison ne dépend pas de l'heure du jour
+      today.setHours(0, 0, 0, 0);
+      due.setHours(0, 0, 0, 0);
+
+      const diffMs = due.getTime() - today.getTime();
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 0) {
+        return "late";
+      }
+
+      if (diffDays <= 7) {
+        return "due-soon";
+      }
+
+      return "pending";
+    }
+
+    function ensureClientStructures() {
+      clients.forEach(c => {
+        if (!c.tasks) c.tasks = {};
+        if (!c.taskNotes) c.taskNotes = {};
+        if (typeof c.collaborateur === "undefined") { c.collaborateur = ""; }
+        // Initialiser code_tva s'il n'existe pas, en essayant de le déduire
+        if (typeof c.code_tva === "undefined" || !c.code_tva) {
+          c.code_tva = suggestCodeTva(c);
+        }
+      });
+    }
+
+    // Fonction pour suggérer un code TVA basé sur les caractéristiques du client
+    function suggestCodeTva(client) {
+      const name = (client.name || "").trim();
+      const firstLetter = name ? name.charAt(0).toUpperCase() : "";
+      const formLower = (client.categ_tva || "").toLowerCase();
+
+      if (formLower.includes("ei")) {
+        if (["A", "B", "C", "D", "E", "F", "G", "H"].includes(firstLetter)) {
+          // Pour Paris/IDF, on suggère EI1, sinon EI3
+          return "EI1"; // Par défaut, on prend EI1
+        } else {
+          return "EI2"; // Par défaut, on prend EI2
+        }
+      } else if (formLower.includes("sas")) {
+        return "SA1"; // Par défaut SA1
+      } else if (formLower.includes("sarl")) {
+        return "HSA1"; // Par défaut HSA1
+      }
+      return ""; // Pas de suggestion si on ne peut pas déterminer
+    }
+
+    function normalizeRythmeTva(val) {
+      const s = (val || "").toString().toLowerCase();
+      if (s.includes("mensuel")) return "MENSUEL";
+      if (s.includes("trimestr")) return "TRIMESTRIEL";
+      if (s.includes("annuel")) return "ANNUEL";
+      return "AUTRE";
+    }
+
+    function computeApForClient(client) {
+      const r = normalizeRythmeTva(client.rythme_tva);
+      const m = currentMonth;
+
+      // Mensuel : TVA à déclarer tous les mois
+      if (r === "MENSUEL") return "OK";
+
+      // Trimestriel : TVA à déclarer seulement sur les mois 3, 6, 9, 12
+      if (r === "TRIMESTRIEL") {
+        if (m === 3 || m === 6 || m === 9 || m === 12) return "OK";
+        return "NA";
+      }
+
+      // Annuel : TVA à déclarer uniquement sur la période d'avril
+      if (r === "ANNUEL") {
+        if (m === 4) return "OK";
+        return "NA";
+      }
+
+      // Rythme inconnu ou autre
+      return (client.ap || "").toUpperCase() || "N/A";
+    }
+
+    function getAllDistinctValues(key) {
+      let values = new Set();
+      clients.forEach(c => {
+        if (key === "ap") {
+          const apVal = computeApForClient(c);
+          if (apVal) values.add(apVal);
+        } else if (key === "date_tva") {
+          const d = getCurrentDateTvaRaw(c);
+          if (d && d !== "na") {
+            const formatted = formatDateFRLong(d);
+            if (formatted) values.add(formatted);
+          }
+        } else {
+          const val = c[key] || "";
+          if (val && val !== "na" && val !== "N/A") {
+            values.add(val);
+          }
+        }
+      });
+      // Sort values
+      const sorted = Array.from(values).sort((a, b) => {
+        return a.localeCompare(b, 'fr', { numeric: true });
+      });
+      return sorted;
+    }
+
+    function getFilteredClients() {
+      return clients.filter(c => {
+        const tests = [];
+        // Categ TVA
+        if (activeFilters.categ_tva.size > 0) {
+          const val = (c.categ_tva || "").trim();
+          tests.push(activeFilters.categ_tva.has(val));
+        }
+        // Rythme TVA
+        if (activeFilters.rythme_tva.size > 0) {
+          const val = (c.rythme_tva || "").trim();
+          tests.push(activeFilters.rythme_tva.has(val));
+        }
+        // Ap. (calculé dynamiquement)
+        if (activeFilters.ap.size > 0) {
+          const apVal = computeApForClient(c);
+          tests.push(activeFilters.ap.has(apVal));
+        }
+        // Date TVA (format long)
+        if (activeFilters.date_tva.size > 0) {
+          const d = getCurrentDateTvaRaw(c);
+          if (d && d !== "na") {
+            const formatted = formatDateFRLong(d);
+            tests.push(activeFilters.date_tva.has(formatted));
+          } else {
+            tests.push(false); // Si pas de date valide, exclure du filtre
+          }
+        }
+
+        if (tests.length === 0) return true;
+        return tests.every(Boolean);
+      });
+    }
+
+    function closeAllFilterPanels() {
+      document.querySelectorAll(".filter-panel").forEach(p => {
+        p.classList.remove("visible");
+        setTimeout(() => p.remove(), 300); // Attendre la fin de l'animation
+      });
+      document.querySelectorAll(".filter-trigger").forEach(btn => btn.classList.remove("active"));
+    }
+
+    function resetPeriodDependentFilters() {
+      // Réinitialise les filtres qui dépendent de la période (date_tva et ap)
+      activeFilters.date_tva.clear();
+      activeFilters.ap.clear();
+      closeAllFilterPanels();
+      renderFilterTags();
+      // Mettre à jour le dashboard si visible
+      if (!document.getElementById("view-dashboard").classList.contains("hidden")) {
+        renderDashboard();
+      }
+    }
+
+    function toggleFilterPanel(filterKey, triggerEl) {
+      const existing = triggerEl.parentElement.querySelector(".filter-panel");
+      if (existing) {
+        existing.remove();
+        triggerEl.classList.remove("active");
+        return;
+      }
+
+      closeAllFilterPanels();
+
+      triggerEl.classList.add("active");
+      const panel = document.createElement("div");
+      panel.className = "filter-panel";
+      panel.addEventListener("click", (e) => {
+        e.stopPropagation(); // Empêcher la fermeture du panneau quand on clique dedans
+      });
+
+      const values = getAllDistinctValues(filterKey);
+      values.forEach(v => {
+        const label = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = activeFilters[filterKey].has(v);
+
+        cb.addEventListener("change", () => {
+          if (cb.checked) {
+            activeFilters[filterKey].add(v);
+          } else {
+            activeFilters[filterKey].delete(v);
+          }
+          currentPage = 1; // Réinitialiser à la première page
+          renderAll();
+          renderSimplified();
+          renderFilterTags();
+          // Mettre à jour le dashboard si visible
+          if (!document.getElementById("view-dashboard").classList.contains("hidden")) {
+            renderDashboard();
+          }
+        });
+
+        const span = document.createElement("span");
+        span.textContent = v;
+
+        label.appendChild(cb);
+        label.appendChild(span);
+        panel.appendChild(label);
+      });
+
+      const footer = document.createElement("div");
+      footer.className = "filter-panel-footer";
+      footer.textContent = "Réinitialiser";
+      footer.addEventListener("click", () => {
+        activeFilters[filterKey].clear();
+        currentPage = 1; // Réinitialiser à la première page
+        renderAll();
+        renderSimplified();
+        renderFilterTags();
+        closeAllFilterPanels();
+      });
+
+      panel.appendChild(footer);
+      triggerEl.parentElement.appendChild(panel);
+      
+      // Activer l'animation après un court délai
+      setTimeout(() => {
+        panel.classList.add("visible");
+      }, 10);
+    }
+
+    function renderFilterTags() {
+      // Mise à jour visuelle des boutons de filtre pour indiquer s'ils sont actifs
+      document.querySelectorAll(".filter-trigger").forEach(btn => {
+        const key = btn.parentElement.getAttribute("data-filter");
+        if (key && activeFilters[key] && activeFilters[key].size > 0) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    function getCategoryShortId(category) {
+      switch (category) {
+        case "Cycle bancaire": return "cycle";
+        case "Révision mensuelle": return "revision";
+        case "TVA": return "tva";
+        case "Contrôle": return "controle";
+        case "Déclaration": return "declaration";
+        default: return "";
+      }
+    }
+
+    function renderAll() {
+      ensureClientStructures();
+      const nameBody = document.getElementById("nameBody");
+      const metaBody = document.getElementById("metaBody");
+      nameBody.innerHTML = "";
+      metaBody.innerHTML = "";
+
+      const bodies = {
+        "Cycle bancaire": document.getElementById("body-cycle"),
+        "Révision mensuelle": document.getElementById("body-revision"),
+        "TVA": document.getElementById("body-tva"),
+        "Contrôle": document.getElementById("body-controle"),
+        "Déclaration": document.getElementById("body-declaration")
+      };
+
+      Object.values(bodies).forEach(tb => { if (tb) tb.innerHTML = ""; });
+
+      const filtered = getFilteredClients();
+      
+      // Calculer la pagination
+      const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const paginatedClients = filtered.slice(startIndex, endIndex);
+      
+      // Mettre à jour les contrôles de pagination
+      updatePaginationControls(filtered.length, totalPages);
+
+      paginatedClients.forEach((client, rowIndex) => {
+        const status = getTvaStatus(client);
+        let rowClass = "";
+        if (status === "late") rowClass = "row-late";
+        else if (status === "due-soon") rowClass = "row-due-soon";
+
+        // Nom avec badge de statut
+        const trName = document.createElement("tr");
+        const tdName = document.createElement("td");
+        tdName.className = "meta-name";
+        
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = client.name || "";
+        tdName.appendChild(nameSpan);
+        
+        // Ajouter badge de statut
+        if (status === "late") {
+          const badge = document.createElement("span");
+          badge.className = "status-badge late";
+          badge.textContent = "RETARD";
+          badge.title = "Échéance dépassée";
+          tdName.appendChild(badge);
+        } else if (status === "due-soon") {
+          const badge = document.createElement("span");
+          badge.className = "status-badge due-soon";
+          badge.textContent = "PROCHE";
+          badge.title = "Échéance dans les 7 prochains jours";
+          tdName.appendChild(badge);
+        } else if (status === "ok") {
+          const badge = document.createElement("span");
+          badge.className = "status-badge ok";
+          badge.textContent = "OK";
+          badge.title = "Validé";
+          tdName.appendChild(badge);
+        }
+        
+        trName.appendChild(tdName);
+        if (rowClass) { trName.classList.add(rowClass); }
+        nameBody.appendChild(trName);
+
+        // Infos
+        const trMeta = document.createElement("tr");
+        if (rowClass) { trMeta.classList.add(rowClass); }
+
+        function addMetaCell(text, className) {
+          const td = document.createElement("td");
+          td.className = className;
+          td.textContent = text || "";
+          return td;
+        }
+
+        trMeta.appendChild(addMetaCell(client.siren, "meta-small"));
+        trMeta.appendChild(addMetaCell(client.categ_tva, "meta-small"));
+        trMeta.appendChild(addMetaCell(client.rythme_tva, "meta-small"));
+        trMeta.appendChild(addMetaCell(computeApForClient(client), "meta-small"));
+        trMeta.appendChild(addMetaCell(client.jour, "meta-small"));
+        trMeta.appendChild(addMetaCell(client.collaborateur || "", "meta-small"));
+        trMeta.appendChild(addMetaCell(formatDateFRLong(getCurrentDateTvaRaw(client)), "meta-small col-date"));
+        metaBody.appendChild(trMeta);
+
+        // Tâches
+        categoriesOrder.forEach(cat => {
+          const tbody = bodies[cat];
+          if (!tbody) return;
+
+          const tr = document.createElement("tr");
+          if (rowClass) { tr.classList.add(rowClass); }
+
+          tasksByCategory[cat].forEach(task => {
+            const td = document.createElement("td");
+            const inner = document.createElement("div");
+            inner.className = "task-cell-inner";
+
+            if (task.type === "list") {
+              const select = document.createElement("select");
+              select.className = "task-select";
+              select.id = `task-${task.id}-${rowIndex}`;
+
+              task.choices.forEach(choice => {
+                const option = document.createElement("option");
+                option.value = choice;
+                option.textContent = choice;
+                if ((client.tasks[task.id] || "") === choice) {
+                  option.selected = true;
+                }
+                select.appendChild(option);
+              });
+
+              select.addEventListener("change", async () => {
+                client.tasks[task.id] = select.value;
+                try {
+                  await saveClientToAPI(client);
+                } catch (e) {
+                  alert('Erreur lors de la sauvegarde. Vérifiez votre connexion.');
+                }
+                renderSimplified(); // mise à jour de la vue simplifiée
+              });
+
+              inner.appendChild(select);
+            } else if (task.type === "text") {
+              const input = document.createElement("input");
+              input.type = "text";
+              input.className = "task-select";
+              input.value = client.tasks[task.id] || "";
+              input.addEventListener("change", async () => {
+                client.tasks[task.id] = input.value;
+                try {
+                  await saveClientToAPI(client);
+                } catch (e) {
+                  alert('Erreur lors de la sauvegarde. Vérifiez votre connexion.');
+                }
+              });
+              inner.appendChild(input);
+            }
+
+            // Comment button
+            const commentBtn = document.createElement("span");
+            commentBtn.className = "comment-icon";
+            const currentNote = client.taskNotes[task.id] || "";
+            commentBtn.textContent = currentNote ? "💬" : "⋯";
+            if (currentNote) { commentBtn.classList.add("has-comment"); }
+
+            commentBtn.addEventListener("click", async () => {
+              const note = prompt(`Note pour "${client.name}" - ${task.label}:`, currentNote);
+              if (note !== null) {
+                client.taskNotes[task.id] = note;
+                try {
+                  await saveClientToAPI(client);
+                  commentBtn.textContent = note ? "💬" : "⋯";
+                  commentBtn.classList.toggle("has-comment", !!note);
+                } catch (e) {
+                  alert('Erreur lors de la sauvegarde. Vérifiez votre connexion.');
+                }
+              }
+            });
+
+            inner.appendChild(commentBtn);
+            td.appendChild(inner);
+            tr.appendChild(td);
+          });
+
+          tbody.appendChild(tr);
+        });
+      });
+      initCategoryPaging(); // Assure que la pagination est mise à jour après le rendu
+      // Synchroniser les hauteurs plusieurs fois pour s'assurer que tout est aligné
+      syncRowHeights();
+      syncColumnWidths();
+      setTimeout(() => {
+        syncRowHeights();
+        syncColumnWidths();
+      }, 200);
+      setTimeout(() => {
+        syncRowHeights();
+        syncColumnWidths();
+      }, 500);
+    }
+
+    // Fonction pour synchroniser les largeurs des colonnes entre en-têtes et contenu
+    function syncColumnWidths() {
+      setTimeout(() => {
+        // Synchroniser les colonnes du meta-table
+        const metaTable = document.querySelector('.meta-table');
+        if (metaTable) {
+          // Passer en table-layout: fixed pour garantir l'alignement
+          metaTable.style.tableLayout = 'fixed';
+          
+          const metaHeaders = Array.from(metaTable.querySelectorAll('thead th'));
+          const metaRows = Array.from(metaTable.querySelectorAll('tbody tr'));
+          
+          if (metaHeaders.length > 0 && metaRows.length > 0) {
+            metaHeaders.forEach((th, colIndex) => {
+              // Réinitialiser pour mesurer
+              th.style.width = 'auto';
+              th.style.minWidth = 'auto';
+              
+              // Trouver la largeur maximale parmi toutes les cellules de cette colonne
+              let maxWidth = th.scrollWidth || th.offsetWidth;
+              
+              metaRows.forEach(row => {
+                const cell = row.querySelectorAll('td')[colIndex];
+                if (cell) {
+                  cell.style.width = 'auto';
+                  cell.style.minWidth = 'auto';
+                  const cellWidth = cell.scrollWidth || cell.offsetWidth;
+                  maxWidth = Math.max(maxWidth, cellWidth);
+                }
+              });
+              
+              // Appliquer la largeur maximale à l'en-tête et toutes les cellules de la colonne
+              if (maxWidth > 0) {
+                th.style.width = maxWidth + 'px';
+                th.style.minWidth = maxWidth + 'px';
+                metaRows.forEach(row => {
+                  const cell = row.querySelectorAll('td')[colIndex];
+                  if (cell) {
+                    cell.style.width = maxWidth + 'px';
+                    cell.style.minWidth = maxWidth + 'px';
+                  }
+                });
+              }
+            });
+          }
+        }
+
+        // Synchroniser les colonnes des task-blocks
+        document.querySelectorAll('.task-block table').forEach(table => {
+          // Passer en table-layout: fixed pour garantir l'alignement
+          table.style.tableLayout = 'fixed';
+          
+          const headers = Array.from(table.querySelectorAll('thead th'));
+          const rows = Array.from(table.querySelectorAll('tbody tr'));
+          
+          if (headers.length > 0 && rows.length > 0) {
+            headers.forEach((th, colIndex) => {
+              // Réinitialiser pour mesurer
+              th.style.width = 'auto';
+              th.style.minWidth = 'auto';
+              
+              // Trouver la largeur maximale parmi toutes les cellules de cette colonne
+              let maxWidth = th.scrollWidth || th.offsetWidth;
+              
+              rows.forEach(row => {
+                const cell = row.querySelectorAll('td')[colIndex];
+                if (cell) {
+                  cell.style.width = 'auto';
+                  cell.style.minWidth = 'auto';
+                  const cellWidth = cell.scrollWidth || cell.offsetWidth;
+                  maxWidth = Math.max(maxWidth, cellWidth);
+                }
+              });
+              
+              // Appliquer la largeur maximale à l'en-tête et toutes les cellules de la colonne
+              if (maxWidth > 0) {
+                th.style.width = maxWidth + 'px';
+                th.style.minWidth = maxWidth + 'px';
+                rows.forEach(row => {
+                  const cell = row.querySelectorAll('td')[colIndex];
+                  if (cell) {
+                    cell.style.width = maxWidth + 'px';
+                    cell.style.minWidth = maxWidth + 'px';
+                  }
+                });
+              }
+            });
+          }
+        });
+      }, 100);
+    }
+
+    // Fonction pour synchroniser les hauteurs de toutes les lignes entre les différents blocs
+    function syncRowHeights() {
+      // Attendre que le DOM soit complètement rendu
+      setTimeout(() => {
+        const nameRows = Array.from(document.querySelectorAll("#nameBody tr"));
+        const metaRows = Array.from(document.querySelectorAll("#metaBody tr"));
+        const taskRowsByCategory = {
+          "Cycle bancaire": Array.from(document.querySelectorAll("#body-cycle tr")),
+          "Révision mensuelle": Array.from(document.querySelectorAll("#body-revision tr")),
+          "TVA": Array.from(document.querySelectorAll("#body-tva tr")),
+          "Contrôle": Array.from(document.querySelectorAll("#body-controle tr")),
+          "Déclaration": Array.from(document.querySelectorAll("#body-declaration tr"))
+        };
+
+        // Filtrer les lignes visibles (non masquées)
+        const getVisibleRows = (rows) => rows.filter(row => {
+          const block = row.closest('.task-block, .meta-block, .name-block');
+          return !block || (block.style.display !== 'none' && !block.classList.contains('hidden'));
+        });
+
+        const visibleNameRows = getVisibleRows(nameRows);
+        const visibleMetaRows = getVisibleRows(metaRows);
+        const visibleTaskRows = {};
+        Object.keys(taskRowsByCategory).forEach(cat => {
+          visibleTaskRows[cat] = getVisibleRows(taskRowsByCategory[cat]);
+        });
+
+        const maxRows = Math.max(
+          visibleNameRows.length,
+          visibleMetaRows.length,
+          ...Object.values(visibleTaskRows).map(rows => rows.length)
+        );
+
+        // Pour chaque index de ligne, trouver la hauteur maximale et l'appliquer à toutes
+        for (let i = 0; i < maxRows; i++) {
+          let maxHeight = 0;
+
+          // Réinitialiser toutes les hauteurs pour mesurer correctement
+          if (visibleNameRows[i]) {
+            visibleNameRows[i].style.height = 'auto';
+            visibleNameRows[i].style.minHeight = 'auto';
+          }
+          if (visibleMetaRows[i]) {
+            visibleMetaRows[i].style.height = 'auto';
+            visibleMetaRows[i].style.minHeight = 'auto';
+          }
+          Object.values(visibleTaskRows).forEach(rows => {
+            if (rows[i]) {
+              rows[i].style.height = 'auto';
+              rows[i].style.minHeight = 'auto';
+            }
+          });
+
+          // Forcer un reflow pour mesurer les hauteurs réelles
+          if (visibleNameRows[i]) visibleNameRows[i].offsetHeight;
+          if (visibleMetaRows[i]) visibleMetaRows[i].offsetHeight;
+          Object.values(visibleTaskRows).forEach(rows => {
+            if (rows[i]) rows[i].offsetHeight;
+          });
+
+          // Collecter toutes les hauteurs des lignes visibles
+          if (visibleNameRows[i]) {
+            maxHeight = Math.max(maxHeight, visibleNameRows[i].offsetHeight || visibleNameRows[i].scrollHeight);
+          }
+          if (visibleMetaRows[i]) {
+            maxHeight = Math.max(maxHeight, visibleMetaRows[i].offsetHeight || visibleMetaRows[i].scrollHeight);
+          }
+          Object.values(visibleTaskRows).forEach(rows => {
+            if (rows[i]) {
+              maxHeight = Math.max(maxHeight, rows[i].offsetHeight || rows[i].scrollHeight);
+            }
+          });
+
+          // Appliquer la hauteur maximale à toutes les lignes de cet index
+          if (maxHeight > 0) {
+            if (visibleNameRows[i]) {
+              visibleNameRows[i].style.height = maxHeight + 'px';
+              visibleNameRows[i].style.minHeight = maxHeight + 'px';
+            }
+            if (visibleMetaRows[i]) {
+              visibleMetaRows[i].style.height = maxHeight + 'px';
+              visibleMetaRows[i].style.minHeight = maxHeight + 'px';
+            }
+            Object.values(visibleTaskRows).forEach(rows => {
+              if (rows[i]) {
+                rows[i].style.height = maxHeight + 'px';
+                rows[i].style.minHeight = maxHeight + 'px';
+              }
+            });
+          }
+        }
+      }, 100);
+    }
+
+    function getCategoryBlocks() {
+      // Inclut le meta-block (Infos) + tous les task-blocks directement dans tasksGrid
+      const taskBlocks = Array.from(document.querySelectorAll("#tasksGrid > .task-block"));
+      const blocks = [getMetaBlock()].concat(taskBlocks);
+      return blocks.filter(b => b != null);
+    }
+
+    function getMetaBlock() { return document.querySelector("#view-detaillee .meta-block"); }
+
+    function updateCategoryPage() {
+      const blocks = getCategoryBlocks();
+      if (!blocks.length) return;
+
+      const metaBlock = getMetaBlock();
+      const taskBlocks = blocks.filter(b => b !== metaBlock);
+      
+      if (taskBlocks.length === 0) return;
+
+      // S'assurer que l'index pointe vers un task-block, pas vers le meta-block
+      if (detailedCategoryIndex >= blocks.length || 
+          detailedCategoryIndex < 0 || 
+          blocks[detailedCategoryIndex] === metaBlock) {
+        detailedCategoryIndex = blocks.indexOf(taskBlocks[0]);
+      }
+
+      const labelEl = document.getElementById("pageNavLabel");
+
+      // Afficher/masquer les sections de tâches (pas la section Infos)
+      blocks.forEach((block) => {
+        // La section Infos (meta-block) reste toujours visible (sauf si masquée manuellement)
+        if (block === metaBlock) {
+          // On ne change pas son display ici, il est géré par le bouton toggle
+        } else {
+          // Les autres sections s'affichent selon l'index
+          block.style.display = (block === blocks[detailedCategoryIndex]) ? "" : "none";
+        }
+      });
+
+      if (labelEl) {
+        const currentBlock = blocks[detailedCategoryIndex];
+        const cat = currentBlock?.getAttribute("data-category") || "";
+        const title = cat ? cat.toUpperCase() : "CYCLE";
+        labelEl.textContent = "INFOS + " + title;
+      }
+
+      // Afficher les boutons de navigation
+      const pageNav = document.querySelector(".page-nav");
+      if (pageNav) {
+        pageNav.style.display = "flex";
+      }
+    }
+
+    function initCategoryPaging() {
+      const prevBtn = document.getElementById("pagePrevBtn");
+      const nextBtn = document.getElementById("pageNextBtn");
+      const toggleInfosBtn = document.getElementById("toggleInfosBtn");
+      const metaBlock = getMetaBlock();
+
+      // Set initial state
+      updateCategoryPage();
+
+      if (prevBtn && !prevBtn.dataset.bound) {
+        prevBtn.addEventListener("click", () => {
+          const blocks = getCategoryBlocks();
+          if (!blocks.length) return;
+          // Sauter la section Infos dans la navigation
+          const taskBlocks = blocks.filter(b => b !== metaBlock);
+          if (taskBlocks.length === 0) return;
+          const currentBlock = blocks[detailedCategoryIndex];
+          const currentIndexInTasks = taskBlocks.indexOf(currentBlock);
+          const newIndexInTasks = (currentIndexInTasks - 1 + taskBlocks.length) % taskBlocks.length;
+          detailedCategoryIndex = blocks.indexOf(taskBlocks[newIndexInTasks]);
+          updateCategoryPage();
+        });
+        prevBtn.dataset.bound = "1";
+      }
+
+      if (nextBtn && !nextBtn.dataset.bound) {
+        nextBtn.addEventListener("click", () => {
+          const blocks = getCategoryBlocks();
+          if (!blocks.length) return;
+          // Sauter la section Infos dans la navigation
+          const taskBlocks = blocks.filter(b => b !== metaBlock);
+          if (taskBlocks.length === 0) return;
+          const currentBlock = blocks[detailedCategoryIndex];
+          const currentIndexInTasks = taskBlocks.indexOf(currentBlock);
+          const newIndexInTasks = (currentIndexInTasks + 1) % taskBlocks.length;
+          detailedCategoryIndex = blocks.indexOf(taskBlocks[newIndexInTasks]);
+          updateCategoryPage();
+        });
+        nextBtn.dataset.bound = "1";
+      }
+
+      // Toggle pour masquer/afficher la section Infos
+      if (toggleInfosBtn && !toggleInfosBtn.dataset.bound) {
+        let infosVisible = true;
+        toggleInfosBtn.addEventListener("click", () => {
+          if (metaBlock) {
+            infosVisible = !infosVisible;
+            metaBlock.style.display = infosVisible ? "" : "none";
+            toggleInfosBtn.style.opacity = infosVisible ? "1" : "0.5";
+            toggleInfosBtn.title = infosVisible ? "Masquer les Infos" : "Afficher les Infos";
+          }
+        });
+        toggleInfosBtn.dataset.bound = "1";
+      }
+    }
+
+
+    // Simplified view rendering
+    function getTaskMetaByLabel(label) {
+      return tasksMeta.find(t => t.label === label) || null;
+    }
+
+    const taskLabels = {
+      ca3: "CA3 prête",
+      cadrage: "Cadrage TVA",
+      paiement: "Paiement / crédit",
+      validationClient: "Validation client"
+    };
+
+    const taskIds = { ca3: null, cadrage: null, paiement: null, validationClient: null };
+    for (const key in taskLabels) {
+      const meta = getTaskMetaByLabel(taskLabels[key]);
+      taskIds[key] = meta ? meta.id : null;
+    }
+
+
+    function renderSimplified() {
+      const tbody = document.getElementById("simpleBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      const filtered = getFilteredClients();
+
+      filtered.forEach(client => {
+        const tr = document.createElement("tr");
+        const status = getTvaStatus(client);
+        let rowClass = "";
+        if (status === "late") rowClass = "row-late";
+        else if (status === "due-soon") rowClass = "row-due-soon";
+        if (rowClass) { tr.classList.add(rowClass); }
+
+
+        // Nom avec badge de statut
+        const tdName = document.createElement("td");
+        tdName.className = "col-name";
+        
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = client.name || "";
+        tdName.appendChild(nameSpan);
+        
+        // Ajouter badge de statut
+        if (status === "late") {
+          const badge = document.createElement("span");
+          badge.className = "status-badge late";
+          badge.textContent = "RETARD";
+          badge.title = "Échéance dépassée";
+          tdName.appendChild(badge);
+        } else if (status === "due-soon") {
+          const badge = document.createElement("span");
+          badge.className = "status-badge due-soon";
+          badge.textContent = "PROCHE";
+          badge.title = "Échéance dans les 7 prochains jours";
+          tdName.appendChild(badge);
+        } else if (status === "ok") {
+          const badge = document.createElement("span");
+          badge.className = "status-badge ok";
+          badge.textContent = "OK";
+          badge.title = "Validé";
+          tdName.appendChild(badge);
+        }
+        
+        tr.appendChild(tdName);
+
+        // Siren
+        const tdSiren = document.createElement("td");
+        tdSiren.className = "col-infos meta-small";
+        tdSiren.textContent = client.siren || "";
+        tr.appendChild(tdSiren);
+
+        // Rythme
+        const tdRythme = document.createElement("td");
+        tdRythme.className = "col-infos";
+        const badge = document.createElement("span");
+        badge.className = "badge-rythme";
+        badge.textContent = normalizeRythmeTva(client.rythme_tva);
+        tdRythme.appendChild(badge);
+        tr.appendChild(tdRythme);
+
+
+        // Date TVA (échéance)
+        const tdDate = document.createElement("td");
+        tdDate.className = "col-infos meta-small";
+        tdDate.textContent = formatDateFRLong(getCurrentDateTvaRaw(client));
+        tr.appendChild(tdDate);
+
+        function renderTaskCell(taskKey) {
+          const taskId = taskIds[taskKey];
+          const taskMeta = tasksMeta.find(t => t.id === taskId);
+          const td = document.createElement("td");
+
+          if (!taskMeta || taskMeta.type !== "list") {
+            td.textContent = (client.tasks[taskId] || "").substring(0, 10); // Affiche juste un bout
+            return td;
+          }
+
+          const select = document.createElement("select");
+          select.className = "task-select";
+
+          taskMeta.choices.forEach(choice => {
+            const option = document.createElement("option");
+            option.value = choice;
+            option.textContent = choice;
+            if ((client.tasks[taskId] || "") === choice) {
+              option.selected = true;
+            }
+            select.appendChild(option);
+          });
+
+          select.addEventListener("change", async () => {
+            client.tasks = client.tasks || {};
+            if (taskId) client.tasks[taskId] = select.value;
+            try {
+              await saveClientToAPI(client);
+            } catch (e) {
+              alert('Erreur lors de la sauvegarde. Vérifiez votre connexion.');
+            }
+          });
+
+          td.appendChild(select);
+          return td;
+        }
+
+        tr.appendChild(renderTaskCell("ca3"));
+        tr.appendChild(renderTaskCell("cadrage"));
+        tr.appendChild(renderTaskCell("paiement"));
+        tr.appendChild(renderTaskCell("validationClient"));
+
+        tbody.appendChild(tr);
+      });
+    }
+
+
+    // Admin rendering
+    function renderAdminClients() {
+      const tbody = document.getElementById("adminClientsBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      clients.forEach((client, index) => {
+        const tr = document.createElement("tr");
+
+        function addInputCell(prop) {
+          const td = document.createElement("td");
+          const input = document.createElement("input");
+          input.value = client[prop] || "";
+          input.addEventListener("change", async () => {
+            client[prop] = input.value;
+            try {
+              await saveClientToAPI(client);
+              renderAll();
+              renderSimplified();
+              renderFilterTags();
+            } catch (e) {
+              alert('Erreur lors de la sauvegarde. Vérifiez votre connexion.');
+            }
+          });
+          td.appendChild(input);
+          return td;
+        }
+
+        function addCodeTvaCell() {
+          const td = document.createElement("td");
+          const select = document.createElement("select");
+          select.className = "task-select";
+
+          // On récupère tous les codes uniques de la table d'exigibilité
+          const usedCodes = new Set();
+          exigibiliteTVA.forEach(r => {
+            if (r.code && !usedCodes.has(r.code)) {
+              usedCodes.add(r.code);
+            }
+          });
+          const codes = Array.from(usedCodes).sort();
+
+          // Option vide
+          const emptyOption = document.createElement("option");
+          emptyOption.value = "";
+          emptyOption.textContent = "";
+          select.appendChild(emptyOption);
+
+          codes.forEach(code => {
+            const option = document.createElement("option");
+            option.value = code;
+            option.textContent = code;
+            if (client.code_tva === code) {
+              option.selected = true;
+            }
+            select.appendChild(option);
+          });
+
+          select.addEventListener("change", async () => {
+            client.code_tva = select.value;
+            try {
+              await saveClientToAPI(client);
+              renderAll();
+              renderSimplified();
+            } catch (e) {
+              alert('Erreur lors de la sauvegarde. Vérifiez votre connexion.');
+            }
+          });
+
+          // Détermination d'une suggestion de code TVA si aucun n'est encore fixé
+          if (!client.code_tva) {
+            const name = (client.name || "").trim();
+            const firstLetter = name ? name.charAt(0).toUpperCase() : "";
+            const formLower = (client.categ_tva || "").toLowerCase();
+
+            let suggestedCode = null;
+
+            if (formLower.includes("ei")) {
+              if (["A", "B", "C", "D", "E", "F", "G", "H"].includes(firstLetter)) {
+                // Heuristique pour EI : on choisit le jour 15 (EI1) ou 16 (EI3)
+                suggestedCode = exigibiliteTVA.find(r => r.code === "EI1" || r.code === "EI3")?.code;
+              } else {
+                // Heuristique pour EI : on choisit le jour 17 (EI2) ou 19 (EI4)
+                suggestedCode = exigibiliteTVA.find(r => r.code === "EI2" || r.code === "EI4")?.code;
+              }
+            } else if (formLower.includes("sas")) {
+                // Heuristique pour SAS : on choisit le jour 23 (SA1) ou 24 (SA2)
+                suggestedCode = exigibiliteTVA.find(r => r.code === "SA1" || r.code === "SA2")?.code;
+            } else if (formLower.includes("sarl")) {
+                // Heuristique pour Hors SAS et EI : on choisit le jour 19 (HSA1) ou 21 (HSA4)
+                suggestedCode = exigibiliteTVA.find(r => r.code === "HSA1" || r.code === "HSA4")?.code;
+            }
+
+            if (suggestedCode) {
+                // Note: On ne met pas à jour le client en mémoire ici, juste l'affichage
+                const placeholder = document.createElement("span");
+                placeholder.className = "meta-small";
+                placeholder.textContent = ` (Sugg: ${suggestedCode})`;
+                td.appendChild(placeholder);
+            }
+          }
+          
+          td.appendChild(select);
+          return td;
+        }
+
+
+        tr.appendChild(addInputCell("name"));
+        tr.appendChild(addInputCell("siren"));
+        tr.appendChild(addInputCell("categ_tva"));
+        tr.appendChild(addInputCell("rythme_tva"));
+        tr.appendChild(addCodeTvaCell());
+        tr.appendChild(addInputCell("ap"));
+        tr.appendChild(addInputCell("jour"));
+        tr.appendChild(addInputCell("date_tva"));
+        tr.appendChild(addInputCell("collaborateur"));
+
+        const tdDel = document.createElement("td");
+        const btn = document.createElement("button");
+        btn.textContent = "×";
+        btn.className = "btn btn-danger";
+        btn.style.padding = "0.1rem 0.4rem";
+        btn.addEventListener("click", async () => {
+          if (!client.id) {
+            clients.splice(index, 1);
+            renderAll();
+            renderSimplified();
+            renderAdminClients();
+            renderFilterTags();
+            return;
+          }
+          try {
+            await deleteClientFromAPI(client.id);
+            clients.splice(index, 1);
+            renderAll();
+            renderSimplified();
+            renderAdminClients();
+            renderFilterTags();
+          } catch (e) {
+            alert('Erreur lors de la suppression. Vérifiez votre connexion.');
+          }
+        });
+        tdDel.appendChild(btn);
+        tr.appendChild(tdDel);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAdminTasks() {
+      const tbody = document.getElementById("adminTasksBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      tasksMeta.forEach(task => {
+        const tr = document.createElement("tr");
+
+        function addTextCell(text) {
+          const td = document.createElement("td");
+          td.textContent = text || "";
+          return td;
+        }
+
+        tr.appendChild(addTextCell(task.category));
+        tr.appendChild(addTextCell(task.label));
+        tr.appendChild(addTextCell(task.type));
+
+        const tdChoices = document.createElement("td");
+        const input = document.createElement("input");
+        input.value = (task.choices || []).join(", ");
+        input.addEventListener("change", () => {
+          const raw = input.value || "";
+          task.choices = raw.split(",").map(s => s.trim());
+          saveDataToLocalStorage();
+          renderAll();
+          renderSimplified();
+        });
+        tdChoices.appendChild(input);
+        tr.appendChild(tdChoices);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAdminExigibilite() {
+      const tbody = document.getElementById("adminExigBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      // Headers (col-span for flexibility)
+      if (exigibiliteTVA.length > 0 && tbody.rows.length === 0) {
+        // Ajouter une ligne vide pour l'ajout
+        const trAdd = document.createElement("tr");
+        trAdd.style.backgroundColor = "#eaf0ff";
+        
+        function createAddInput(prop, type = "text") {
+            const input = document.createElement("input");
+            input.type = type;
+            input.placeholder = prop;
+            return input;
+        }
+
+        const inputCode = createAddInput("Code TVA");
+        const inputForme = createAddInput("Forme");
+        const inputDept = createAddInput("Département");
+        const inputPlage = createAddInput("Plage");
+        const inputJour = createAddInput("Jour", "number");
+        inputJour.min = "1";
+        inputJour.max = "31";
+
+        const tdCode = document.createElement("td"); tdCode.appendChild(inputCode); trAdd.appendChild(tdCode);
+        const tdForme = document.createElement("td"); tdForme.appendChild(inputForme); trAdd.appendChild(tdForme);
+        const tdDept = document.createElement("td"); tdDept.appendChild(inputDept); trAdd.appendChild(tdDept);
+        const tdPlage = document.createElement("td"); tdPlage.appendChild(inputPlage); trAdd.appendChild(tdPlage);
+        const tdJour = document.createElement("td"); tdJour.appendChild(inputJour); trAdd.appendChild(tdJour);
+
+        const tdAdd = document.createElement("td");
+        const btnAdd = document.createElement("button");
+        btnAdd.textContent = "+ Ajouter";
+        btnAdd.className = "btn btn-primary";
+        btnAdd.style.padding = "0.1rem 0.4rem";
+        btnAdd.addEventListener("click", () => {
+            const newRow = {
+                code: inputCode.value,
+                forme: inputForme.value,
+                departement: inputDept.value,
+                lettre: inputPlage.value,
+                jour: parseInt(inputJour.value, 10) || null
+            };
+            if (newRow.code) {
+                exigibiliteTVA.push(newRow);
+                saveDataToLocalStorage();
+                renderAdminExigibilite();
+                renderAll(); // Forcé pour rafraîchir les dates TVA des clients
+            } else {
+                alert("Le champ 'Code TVA' est obligatoire pour ajouter une règle.");
+            }
+        });
+        tdAdd.appendChild(btnAdd);
+        trAdd.appendChild(tdAdd);
+        tbody.appendChild(trAdd);
+      }
+      // Fin ajout
+
+      exigibiliteTVA.forEach((row, index) => {
+        const tr = document.createElement("tr");
+
+        function addInputCell(prop) {
+          const td = document.createElement("td");
+          const input = document.createElement("input");
+          input.value = row[prop] || "";
+          input.addEventListener("change", () => {
+            // mise à jour de la structure en mémoire
+            row[prop] = input.value;
+            saveDataToLocalStorage();
+            renderAll(); // Forcé pour rafraîchir les dates TVA des clients
+          });
+          td.appendChild(input);
+          return td;
+        }
+
+        function addJourCell() {
+          const td = document.createElement("td");
+          const input = document.createElement("input");
+          input.type = "number";
+          input.min = "1";
+          input.max = "31";
+          input.value = row.jour != null ? String(row.jour) : "";
+          input.addEventListener("change", () => {
+            const v = parseInt(input.value, 10);
+            if (!isNaN(v) && v > 0 && v <= 31) {
+              row.jour = v;
+            } else if (!input.value) {
+              row.jour = null;
+            } else {
+              alert("Le jour d'exigibilité doit être un nombre entre 1 et 31.");
+              input.value = row.jour != null ? String(row.jour) : ""; // Restore previous value
+            }
+            saveDataToLocalStorage();
+            renderAll(); // Forcé pour rafraîchir les dates TVA des clients
+          });
+          td.appendChild(input);
+          return td;
+        }
+
+        tr.appendChild(addInputCell("code"));
+        tr.appendChild(addInputCell("forme"));
+        tr.appendChild(addInputCell("departement"));
+        tr.appendChild(addInputCell("lettre"));
+        tr.appendChild(addJourCell());
+
+        const tdDel = document.createElement("td");
+        const btn = document.createElement("button");
+        btn.textContent = "×";
+        btn.className = "btn btn-danger";
+        btn.style.padding = "0.1rem 0.4rem";
+        btn.addEventListener("click", () => {
+          exigibiliteTVA.splice(index, 1);
+          saveDataToLocalStorage();
+          renderAdminExigibilite();
+          renderAll();
+        });
+        tdDel.appendChild(btn);
+        tr.appendChild(tdDel);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Import / Export Exigibilité CSV
+    function parseExigCsvText(text) {
+      const lines = text.trim().split(/\r?\n/);
+      if (lines.length <= 1) return [];
+
+      const headers = lines[0].split(";").map(h => h.trim());
+      if (headers.length < 5) return [];
+
+      const rows = lines.slice(1).map(line => {
+        const values = line.split(";").map(v => v.trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
+        const j = parseInt(values[4], 10);
+        return {
+          code: values[0],
+          forme: values[1],
+          departement: values[2],
+          lettre: values[3],
+          jour: !isNaN(j) && j > 0 && j <= 31 ? j : null
+        };
+      });
+      return rows;
+    }
+
+    function exportExigibiliteToCsv() {
+      if (!Array.isArray(exigibiliteTVA) || exigibiliteTVA.length === 0) return;
+
+      const sep = ";";
+      const headers = [ "Code TVA", "Forme de société", "Département", "Plage client", "Jour d'exigibilité" ];
+      const lines = [];
+      lines.push(headers.join(sep));
+
+      exigibiliteTVA.forEach(row => {
+        const line = [
+          row.code || "",
+          row.forme || "",
+          row.departement || "",
+          row.lettre || "",
+          row.jour != null ? String(row.jour) : ""
+        ].map(v => String(v).replace(/"/g, '""'));
+        
+        lines.push(line.join(sep));
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "exigibilite_tva.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function initExigCsvControls() {
+      const input = document.getElementById("exigCsvInput");
+      const importBtn = document.getElementById("importExigCsvBtn");
+      const exportBtn = document.getElementById("exportExigCsvBtn");
+
+      if (!input || !importBtn || !exportBtn) return;
+
+      importBtn.addEventListener("click", () => {
+        if (!input.files || input.files.length === 0) {
+          alert("Choisissez un fichier CSV d'exigibilité TVA à importer.");
+          return;
+        }
+
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const text = e.target.result;
+          const rows = parseExigCsvText(text);
+
+          if (!rows || rows.length === 0) {
+            alert("CSV vide ou non reconnu. Vérifiez que le fichier contient au moins 5 colonnes : Code;Forme;Département;Plage;Jour.");
+            return;
+          }
+
+          exigibiliteTVA.length = 0;
+          rows.forEach(r => exigibiliteTVA.push(r));
+          saveDataToLocalStorage();
+          renderAdminExigibilite();
+          // On force un rafraîchissement global pour mettre à jour les dates TVA des clients
+          renderAll(); 
+          renderSimplified();
+          alert("Table d'exigibilité TVA importée avec succès !");
+          input.value = ""; // Clear file input
+        };
+        reader.readAsText(file);
+      });
+
+      exportBtn.addEventListener("click", () => exportExigibiliteToCsv());
+    }
+    // End Import / Export Exigibilité CSV
+
+    // --- Import / Export Clients CSV ---
+    function downloadTemplateCsv() {
+      const sep = ";";
+      const headers = [
+        "Nom", "SIREN", "Categ TVA", "Rythme TVA", "Code TVA", 
+        "Ap.", "Jour", "Date TVA", "Collaborateur", "Cat", "Statut"
+      ];
+      
+      // Exemple de données pour le template
+      const exampleRows = [
+        [
+          "Exemple Client 1",
+          "123456789",
+          "EI",
+          "Mensuelle",
+          "EI1",
+          "OK",
+          "Lundi",
+          "2025-11-17",
+          "Nom Collaborateur",
+          "",
+          ""
+        ],
+        [
+          "Exemple Client 2",
+          "987654321",
+          "SAS",
+          "Trimestrielle",
+          "SA1",
+          "NA",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ];
+
+      const lines = [];
+      lines.push(headers.join(sep));
+      exampleRows.forEach(row => {
+        const line = row.map(v => {
+          const s = String(v).replace(/"/g, '""');
+          if (s.includes(sep) || s.includes("\n")) {
+            return `"${s}"`;
+          }
+          return s;
+        });
+        lines.push(line.join(sep));
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "template_import_clients.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function parseClientsCsvText(text) {
+      const lines = text.trim().split(/\r?\n/);
+      if (lines.length <= 1) return [];
+
+      const headers = lines[0].split(";").map(h => h.trim().toLowerCase());
+      const headerMap = {
+        'nom': 'name',
+        'name': 'name',
+        'siren': 'siren',
+        'categ tva': 'categ_tva',
+        'categ_tva': 'categ_tva',
+        'rythme tva': 'rythme_tva',
+        'rythme_tva': 'rythme_tva',
+        'code tva': 'code_tva',
+        'code_tva': 'code_tva',
+        'ap.': 'ap',
+        'ap': 'ap',
+        'jour': 'jour',
+        'date tva': 'date_tva',
+        'date_tva': 'date_tva',
+        'collaborateur': 'collaborateur',
+        'cat': 'cat',
+        'statut': 'statut'
+      };
+
+      const rows = lines.slice(1).map(line => {
+        const values = line.split(";").map(v => v.trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
+        const client = {
+          name: "",
+          siren: "",
+          categ_tva: "",
+          rythme_tva: "",
+          code_tva: "",
+          ap: "",
+          jour: "",
+          date_tva: "",
+          collaborateur: "",
+          cat: "",
+          statut: "",
+          tasks: {},
+          taskNotes: {}
+        };
+
+        headers.forEach((header, index) => {
+          const mappedKey = headerMap[header];
+          if (mappedKey && values[index] !== undefined) {
+            client[mappedKey] = values[index] || "";
+          }
+        });
+
+        return client;
+      });
+
+      return rows.filter(c => c.name); // Filtrer les lignes sans nom
+    }
+
+    async function importClientsFromCsv() {
+      const input = document.getElementById("clientsCsvInput");
+      if (!input || !input.files || input.files.length === 0) {
+        alert("Choisissez un fichier CSV de clients à importer.");
+        return;
+      }
+
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const text = e.target.result;
+        const newClients = parseClientsCsvText(text);
+
+        if (!newClients || newClients.length === 0) {
+          alert("CSV vide ou non reconnu. Vérifiez que le fichier contient au moins une colonne 'Nom'.");
+          return;
+        }
+
+        // Fusionner avec les clients existants (éviter les doublons par SIREN)
+        const existingSirens = new Set(clients.map(c => c.siren).filter(s => s));
+        let added = 0;
+        let updated = 0;
+
+        for (const newClient of newClients) {
+          // Initialiser les structures
+          if (!newClient.tasks) newClient.tasks = {};
+          if (!newClient.taskNotes) newClient.taskNotes = {};
+          
+          // Suggérer le code TVA si manquant
+          if (!newClient.code_tva) {
+            newClient.code_tva = suggestCodeTva(newClient);
+          }
+
+          if (newClient.siren && existingSirens.has(newClient.siren)) {
+            // Mettre à jour le client existant
+            const existingClient = clients.find(c => c.siren === newClient.siren);
+            if (existingClient) {
+              // Préserver les tâches et notes existantes
+              const existingTasks = existingClient.tasks || {};
+              const existingNotes = existingClient.taskNotes || {};
+              const updatedClient = {
+                ...existingClient,
+                ...newClient,
+                tasks: { ...existingTasks, ...newClient.tasks },
+                taskNotes: { ...existingNotes, ...newClient.taskNotes }
+              };
+              try {
+                await saveClientToAPI(updatedClient);
+                const index = clients.findIndex(c => c.id === existingClient.id);
+                if (index >= 0) clients[index] = updatedClient;
+                updated++;
+              } catch (e) {
+                console.error('Erreur lors de la mise à jour:', e);
+              }
+            }
+          } else {
+            // Ajouter un nouveau client
+            try {
+              const savedClient = await saveClientToAPI(newClient);
+              clients.push(savedClient);
+              if (newClient.siren) existingSirens.add(newClient.siren);
+              added++;
+            } catch (e) {
+              console.error('Erreur lors de l\'ajout:', e);
+            }
+          }
+        }
+
+        renderAll();
+        renderSimplified();
+        renderAdminClients();
+        renderFilterTags();
+        
+        // Afficher le résultat dans la section import
+        const resultDiv = document.getElementById("importResult");
+        if (resultDiv) {
+          resultDiv.style.display = "block";
+          resultDiv.style.background = "#e8f5e9";
+          resultDiv.style.border = "1px solid #4caf50";
+          resultDiv.style.color = "#2e7d32";
+          resultDiv.innerHTML = `
+            <strong>✓ Import réussi !</strong><br>
+            ${added} client(s) ajouté(s)<br>
+            ${updated} client(s) mis à jour
+          `;
+          setTimeout(() => {
+            resultDiv.style.display = "none";
+          }, 5000);
+        } else {
+          alert(`${added} client(s) ajouté(s), ${updated} client(s) mis à jour.`);
+        }
+        
+        input.value = ""; // Clear file input
+      };
+      reader.readAsText(file);
+    }
+
+    function exportClientsToCsv() {
+      if (!clients || clients.length === 0) {
+        alert("Aucun client à exporter.");
+        return;
+      }
+
+      const sep = ";";
+      const headers = [
+        "Nom", "SIREN", "Categ TVA", "Rythme TVA", "Code TVA", 
+        "Ap.", "Jour", "Date TVA", "Collaborateur", "Cat", "Statut"
+      ];
+      const lines = [];
+      lines.push(headers.join(sep));
+
+      clients.forEach(client => {
+        const line = [
+          client.name || "",
+          client.siren || "",
+          client.categ_tva || "",
+          client.rythme_tva || "",
+          client.code_tva || "",
+          client.ap || "",
+          client.jour || "",
+          client.date_tva || "",
+          client.collaborateur || "",
+          client.cat || "",
+          client.statut || ""
+        ].map(v => {
+          const s = String(v).replace(/"/g, '""');
+          if (s.includes(sep) || s.includes("\n")) {
+            return `"${s}"`;
+          }
+          return s;
+        });
+
+        lines.push(line.join(sep));
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `clients_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function initClientsCsvControls() {
+      const input = document.getElementById("clientsCsvInput");
+      const importBtn = document.getElementById("importClientsCsvBtn");
+      const exportBtn = document.getElementById("exportClientsCsvBtn");
+      const templateBtn = document.getElementById("downloadTemplateBtn");
+
+      if (templateBtn) {
+        templateBtn.addEventListener("click", () => downloadTemplateCsv());
+      }
+
+      if (input && importBtn) {
+        importBtn.addEventListener("click", () => importClientsFromCsv());
+      }
+
+      if (exportBtn) {
+        exportBtn.addEventListener("click", () => exportClientsToCsv());
+      }
+    }
+    // End Import / Export Clients CSV
+
+    // --- API Configuration ---
+    const API_BASE_URL = window.location.origin + '/api';
+
+    // --- Persistance des données (API) ---
+    async function saveClientToAPI(client) {
+      try {
+        if (client.id) {
+          // Mise à jour
+          const response = await fetch(`${API_BASE_URL}/clients/${client.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(client)
+          });
+          if (!response.ok) throw new Error('Erreur lors de la mise à jour');
+          return await response.json();
+        } else {
+          // Création
+          const response = await fetch(`${API_BASE_URL}/clients`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(client)
+          });
+          if (!response.ok) throw new Error('Erreur lors de la création');
+          const newClient = await response.json();
+          client.id = newClient.id;
+          return newClient;
+        }
+      } catch (e) {
+        console.error('Erreur lors de la sauvegarde du client:', e);
+        throw e;
+      }
+    }
+
+    async function deleteClientFromAPI(clientId) {
+      try {
+        const response = await fetch(`${API_BASE_URL}/clients/${clientId}`, {
+          method: 'DELETE'
+        });
+        if (!response.ok) throw new Error('Erreur lors de la suppression');
+        return await response.json();
+      } catch (e) {
+        console.error('Erreur lors de la suppression du client:', e);
+        throw e;
+      }
+    }
+
+    async function loadDataFromAPI() {
+      try {
+        // Charger les clients
+        const clientsResponse = await fetch(`${API_BASE_URL}/clients`);
+        if (clientsResponse.ok) {
+          const clientsData = await clientsResponse.json();
+          if (Array.isArray(clientsData) && clientsData.length > 0) {
+            clients = clientsData;
+          }
+        }
+
+        // Charger l'exigibilité TVA
+        const exigResponse = await fetch(`${API_BASE_URL}/exigibilite`);
+        if (exigResponse.ok) {
+          const exigData = await exigResponse.json();
+          if (Array.isArray(exigData) && exigData.length > 0) {
+            exigibiliteTVA.length = 0;
+            exigData.forEach(r => {
+              exigibiliteTVA.push({
+                code: r.code,
+                forme: r.forme,
+                departement: r.departement,
+                lettre: r.lettre,
+                jour: r.jour
+              });
+            });
+          }
+        }
+
+        // Charger les métadonnées de tâches
+        const tasksResponse = await fetch(`${API_BASE_URL}/tasks-meta`);
+        if (tasksResponse.ok) {
+          const tasksData = await tasksResponse.json();
+          if (Array.isArray(tasksData) && tasksData.length > 0) {
+            tasksMeta.length = 0;
+            tasksData.forEach(t => tasksMeta.push(t));
+          }
+        }
+      } catch (e) {
+        console.error('Erreur lors du chargement depuis l\'API:', e);
+        alert('Erreur de connexion au serveur. Vérifiez que le serveur est démarré.');
+      }
+    }
+
+    // Fonction de sauvegarde pour compatibilité
+    async function saveDataToLocalStorage(clientToSave = null) {
+      // Si un client spécifique est fourni, sauvegarder uniquement celui-ci
+      if (clientToSave) {
+        try {
+          await saveClientToAPI(clientToSave);
+        } catch (e) {
+          console.error('Erreur lors de la sauvegarde:', e);
+        }
+      }
+      // Sinon, on ne fait rien (les modifications individuelles appellent déjà saveClientToAPI)
+    }
+
+    // --- Init ---
+    function initViewTabs() {
+      // Navigation entre vue détaillée et mensuelle
+      const viewToggleBtns = document.querySelectorAll(".view-toggle-btn");
+      viewToggleBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          viewToggleBtns.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          const view = btn.getAttribute("data-view");
+
+          document.getElementById("view-detaillee").classList.add("hidden");
+          document.getElementById("view-mensuelle").classList.add("hidden");
+          document.getElementById("view-dashboard").classList.add("hidden");
+          document.getElementById("view-import").classList.add("hidden");
+
+          if (view === "detaillee") {
+            document.getElementById("view-detaillee").classList.remove("hidden");
+          } else if (view === "mensuelle") {
+            document.getElementById("view-mensuelle").classList.remove("hidden");
+          }
+        });
+      });
+
+      // Toggle pour la section admin
+      const adminToggleBtn = document.getElementById("adminToggleBtn");
+      const adminSectionWrapper = document.getElementById("adminSectionWrapper");
+      const adminToggleText = document.getElementById("adminToggleText");
+      
+      if (adminToggleBtn && adminSectionWrapper) {
+        adminToggleBtn.addEventListener("click", () => {
+          const isCollapsed = adminSectionWrapper.classList.contains("collapsed");
+          
+          if (isCollapsed) {
+            adminSectionWrapper.classList.remove("collapsed");
+            adminToggleBtn.classList.add("active");
+            adminToggleText.textContent = "Masquer Administration";
+            // Rendre les données admin
+            renderAdminClients();
+            renderAdminTasks();
+            renderAdminExigibilite();
+          } else {
+            adminSectionWrapper.classList.add("collapsed");
+            adminToggleBtn.classList.remove("active");
+            adminToggleText.textContent = "Administration";
+          }
+        });
+      }
+
+      // Navigation depuis la sidebar
+      const sidebarTabs = document.querySelectorAll(".sidebar-nav .sidebar-nav-item");
+      sidebarTabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          // Retirer l'active de tous les onglets
+          sidebarTabs.forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          
+          const view = tab.getAttribute("data-view");
+          
+          // Masquer toutes les vues
+          document.getElementById("view-detaillee").classList.add("hidden");
+          document.getElementById("view-mensuelle").classList.add("hidden");
+          document.getElementById("view-dashboard").classList.add("hidden");
+          document.getElementById("view-import").classList.add("hidden");
+          if (adminSectionWrapper) adminSectionWrapper.classList.add("collapsed");
+          
+          if (view === "detaillee" || view === "mensuelle") {
+            // Trouver le bouton correspondant dans le header et le cliquer
+            const headerBtn = document.querySelector(`.view-toggle-btn[data-view="${view}"]`);
+            if (headerBtn) {
+              headerBtn.click();
+            }
+          } else if (view === "dashboard") {
+            // Afficher la vue dashboard
+            document.getElementById("view-dashboard").classList.remove("hidden");
+            renderDashboard();
+          } else if (view === "import") {
+            // Afficher la vue import
+            document.getElementById("view-import").classList.remove("hidden");
+          } else if (view === "admin") {
+            // Toggle la section admin
+            if (adminToggleBtn) adminToggleBtn.click();
+          }
+        });
+      });
+    }
+
+    function initPeriodControls() {
+      initCurrentPeriodFromData();
+      const monthSelect = document.getElementById("periodMonthSelect");
+      const yearSelect = document.getElementById("periodYearSelect");
+      if (!monthSelect || !yearSelect) return;
+
+      const months = [
+        "janvier", "février", "mars", "avril", "mai", "juin",
+        "juillet", "août", "septembre", "octobre", "novembre", "décembre"
+      ];
+
+      months.forEach((m, i) => {
+        const option = document.createElement("option");
+        option.value = i + 1;
+        option.textContent = m.charAt(0).toUpperCase() + m.slice(1);
+        if (i + 1 === currentMonth) {
+          option.selected = true;
+        }
+        monthSelect.appendChild(option);
+      });
+
+      const startYear = 2024;
+      const endYear = 2028;
+      for (let y = endYear; y >= startYear; y--) {
+        const option = document.createElement("option");
+        option.value = y;
+        option.textContent = y;
+        if (y === currentYear) {
+          option.selected = true;
+        }
+        yearSelect.appendChild(option);
+      }
+
+      monthSelect.addEventListener("change", (e) => {
+        currentMonth = parseInt(e.target.value, 10);
+        currentPage = 1; // Réinitialiser à la première page
+        resetPeriodDependentFilters(); // Réinitialise les filtres date_tva et ap
+        renderAll();
+        renderSimplified();
+        // Mettre à jour le dashboard si visible
+        if (!document.getElementById("view-dashboard").classList.contains("hidden")) {
+          renderDashboard();
+        }
+      });
+
+      yearSelect.addEventListener("change", (e) => {
+        currentYear = parseInt(e.target.value, 10);
+        resetPeriodDependentFilters(); // Réinitialise les filtres date_tva et ap
+        renderAll();
+        renderSimplified();
+        // Mettre à jour le dashboard si visible
+        if (!document.getElementById("view-dashboard").classList.contains("hidden")) {
+          renderDashboard();
+        }
+      });
+    }
+
+    function initFilterTriggers() {
+      const filterTriggers = document.querySelectorAll(".filter-trigger");
+      filterTriggers.forEach(btn => {
+        const key = btn.parentElement.getAttribute("data-filter");
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleFilterPanel(key, btn);
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        // Ne pas fermer si le clic est dans un panneau de filtre ou sur un bouton de filtre
+        if (e.target.closest(".filter-panel") || e.target.closest(".filter-trigger") || e.target.closest(".filter")) {
+          return;
+        }
+        closeAllFilterPanels();
+      });
+    }
+
+
+    function renderDashboard() {
+      const dashboardContent = document.getElementById("dashboardContent");
+      if (!dashboardContent) return;
+
+      const filtered = getFilteredClients();
+      const allClients = clients;
+
+      // Calculer les statistiques
+      const stats = {
+        total: allClients.length,
+        filtered: filtered.length,
+        byCategory: {},
+        byRythme: {},
+        byCollaborateur: {},
+        late: 0,
+        dueSoon: 0,
+        ok: 0,
+        pending: 0
+      };
+
+      allClients.forEach(client => {
+        const status = getTvaStatus(client);
+        if (status === "late") stats.late++;
+        else if (status === "due-soon") stats.dueSoon++;
+        else if (status === "ok") stats.ok++;
+        else if (status === "pending") stats.pending++;
+
+        const categ = client.categ_tva || "Non défini";
+        stats.byCategory[categ] = (stats.byCategory[categ] || 0) + 1;
+
+        const rythme = client.rythme_tva || "Non défini";
+        stats.byRythme[rythme] = (stats.byRythme[rythme] || 0) + 1;
+
+        const collab = client.collaborateur || "Non assigné";
+        stats.byCollaborateur[collab] = (stats.byCollaborateur[collab] || 0) + 1;
+      });
+
+      // Clients en retard ou à échéance proche
+      const alerts = [];
+      filtered.forEach(client => {
+        const status = getTvaStatus(client);
+        if (status === "late" || status === "due-soon") {
+          const dateTva = formatDateFRLong(getCurrentDateTvaRaw(client));
+          alerts.push({
+            client: client,
+            status: status,
+            dateTva: dateTva,
+            name: client.name,
+            siren: client.siren
+          });
+        }
+      });
+
+      // Trier les alertes (retard d'abord, puis à échéance proche)
+      alerts.sort((a, b) => {
+        if (a.status === "late" && b.status !== "late") return -1;
+        if (a.status !== "late" && b.status === "late") return 1;
+        return 0;
+      });
+
+      // Générer le HTML
+      let html = `
+        <div class="dashboard-grid">
+          <div class="dashboard-card">
+            <div class="dashboard-card-title">Total clients</div>
+            <div class="dashboard-card-value">${stats.total}</div>
+            <div class="dashboard-card-subtitle">${stats.filtered} affiché(s) après filtres</div>
+          </div>
+
+          <div class="dashboard-card alert">
+            <div class="dashboard-card-title">En retard</div>
+            <div class="dashboard-card-value">${stats.late}</div>
+            <div class="dashboard-card-subtitle">Échéances dépassées</div>
+          </div>
+
+          <div class="dashboard-card warning">
+            <div class="dashboard-card-title">À échéance proche</div>
+            <div class="dashboard-card-value">${stats.dueSoon}</div>
+            <div class="dashboard-card-subtitle">Dans les 7 prochains jours</div>
+          </div>
+
+          <div class="dashboard-card success">
+            <div class="dashboard-card-title">Validés</div>
+            <div class="dashboard-card-value">${stats.ok}</div>
+            <div class="dashboard-card-subtitle">Check JPO OK</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="dashboard-card">
+            <div class="dashboard-card-title">Par catégorie TVA</div>
+            ${Object.entries(stats.byCategory).map(([cat, count]) => 
+              `<div style="margin-bottom: 0.4rem;">
+                <strong>${cat}</strong>: ${count}
+              </div>`
+            ).join("")}
+          </div>
+
+          <div class="dashboard-card">
+            <div class="dashboard-card-title">Par rythme TVA</div>
+            ${Object.entries(stats.byRythme).map(([rythme, count]) => 
+              `<div style="margin-bottom: 0.4rem;">
+                <strong>${rythme}</strong>: ${count}
+              </div>`
+            ).join("")}
+          </div>
+
+          <div class="dashboard-card">
+            <div class="dashboard-card-title">Par collaborateur</div>
+            ${Object.entries(stats.byCollaborateur).map(([collab, count]) => 
+              `<div style="margin-bottom: 0.4rem;">
+                <strong>${collab}</strong>: ${count}
+              </div>`
+            ).join("")}
+          </div>
+        </div>
+      `;
+
+      if (alerts.length > 0) {
+        html += `
+          <div class="alert-list">
+            <div class="admin-block-title">Alertes prioritaires</div>
+            ${alerts.map(alert => `
+              <div class="alert-item ${alert.status}">
+                <div class="alert-item-name">
+                  ${alert.name} ${alert.status === "late" ? '<span class="stat-badge late">RETARD</span>' : '<span class="stat-badge due-soon">PROCHE</span>'}
+                </div>
+                <div class="alert-item-details">
+                  SIREN: ${alert.siren} | Date TVA: ${alert.dateTva || "Non définie"}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      dashboardContent.innerHTML = html;
+    }
+
+    function initAddRow() {
+      const btn = document.getElementById("addRowBtn");
+      if (!btn) return;
+      btn.addEventListener("click", async () => {
+        const newClient = {
+          name: "Nouveau client",
+          cat: "",
+          statut: "",
+          siren: "",
+          categ_tva: "",
+          rythme_tva: "",
+          code_tva: "",
+          ap: "",
+          jour: "",
+          date_tva: "",
+          collaborateur: "",
+          tasks: {},
+          taskNotes: {}
+        };
+        try {
+          const savedClient = await saveClientToAPI(newClient);
+          clients.push(savedClient);
+          renderAll();
+          renderSimplified();
+          renderAdminClients();
+          renderFilterTags();
+        } catch (e) {
+          alert('Erreur lors de l\'ajout du client. Vérifiez votre connexion.');
+        }
+      });
+    }
+
+    function initExportCsv() {
+      const btn = document.getElementById("exportCsvBtn");
+      if (!btn) return;
+      btn.addEventListener("click", () => exportCsv());
+    }
+
+    // Fonction pour mettre à jour les contrôles de pagination
+    function updatePaginationControls(totalItems, totalPages) {
+      const prevBtn = document.getElementById("paginationPrevBtn");
+      const nextBtn = document.getElementById("paginationNextBtn");
+      const infoSpan = document.getElementById("paginationInfo");
+      
+      if (!prevBtn || !nextBtn || !infoSpan) return;
+      
+      // Mettre à jour l'info
+      if (totalItems === 0) {
+        infoSpan.textContent = "Aucun élément";
+      } else {
+        const startItem = (currentPage - 1) * itemsPerPage + 1;
+        const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+        infoSpan.textContent = `${startItem}-${endItem} sur ${totalItems} (Page ${currentPage} sur ${totalPages})`;
+      }
+      
+      // Activer/désactiver les boutons
+      prevBtn.disabled = currentPage <= 1;
+      nextBtn.disabled = currentPage >= totalPages || totalPages === 0;
+    }
+
+    // Initialiser les contrôles de pagination
+    function initPagination() {
+      const prevBtn = document.getElementById("paginationPrevBtn");
+      const nextBtn = document.getElementById("paginationNextBtn");
+      
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          if (currentPage > 1) {
+            currentPage--;
+            renderAll();
+            renderSimplified();
+            // Scroll vers le haut du tableau
+            const tableWrapper = document.querySelector('.table-wrapper');
+            if (tableWrapper) {
+              tableWrapper.scrollTop = 0;
+            }
+          }
+        });
+      }
+      
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          const filtered = getFilteredClients();
+          const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+          if (currentPage < totalPages) {
+            currentPage++;
+            renderAll();
+            renderSimplified();
+            // Scroll vers le haut du tableau
+            const tableWrapper = document.querySelector('.table-wrapper');
+            if (tableWrapper) {
+              tableWrapper.scrollTop = 0;
+            }
+          }
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      // Charger les données depuis l'API
+      await loadDataFromAPI();
+      
+      ensureClientStructures();
+      buildHeaders();
+      initCurrentPeriodFromData();
+      initPeriodControls();
+      initViewTabs();
+      initFilterTriggers();
+      initAddRow();
+      initExportCsv();
+      initPagination();
+      initExigCsvControls();
+      initClientsCsvControls();
+      renderAll();
+      renderSimplified();
+      renderAdminClients();
+      renderAdminTasks();
+      renderAdminExigibilite();
+      renderFilterTags();
+    });
+  </script>
+</body>
+</html>

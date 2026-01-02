@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestion Clients TVA</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-solid: #f5f5f5;
+      --bg-secondary: #f5f5f5;
+      --bg-tertiary: #f0f0f0;
+      --surface: rgba(255, 255, 255, 0.95);
+      --surface-elevated: rgba(255, 255, 255, 0.98);
+      --surface-hover: rgba(250, 250, 250, 0.8);
+      --text-main: #000000;
+      --text-primary: #1a1a1a;
+      --text-secondary: #6b6b6b;
+      --text-muted: #999999;
+      --border-subtle: rgba(229, 229, 229, 0.6);
+      --border-light: rgba(235, 235, 235, 0.8);
+      --border-medium: #d1d1d1;
+      --accent: #000000;
+      --accent-hover: #333333;
+      --accent-light: rgba(245, 245, 245, 0.6);
+      --success: #28a745;
+      --warning: #ffc107;
+      --error: #dc3545;
+      
+      /* Ombres premium avec profondeur */
+      --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+      --shadow-md: 0 8px 16px -4px rgba(0, 0, 0, 0.08), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 16px 32px -8px rgba(0, 0, 0, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.06);
+      --shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.16), 0 12px 24px -6px rgba(0, 0, 0, 0.08);
+      --shadow-2xl: 0 32px 64px -16px rgba(0, 0, 0, 0.2), 0 16px 32px -8px rgba(0, 0, 0, 0.1);
+      --shadow-glow: 0 0 20px rgba(0, 0, 0, 0.08);
+      
+      /* Espacements Compact - Optimisés */
+      --spacing-xs: 0.5rem;
+      --spacing-sm: 0.75rem;
+      --spacing-md: 1rem;
+      --spacing-lg: 1.5rem;
+      --spacing-xl: 2rem;
+      --spacing-2xl: 2.5rem;
+      --spacing-3xl: 3rem;
+      
+      /* Typographie Premium - Très raffinée */
+      --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-size-xs: 0.6875rem;
+      --font-size-sm: 0.8125rem;
+      --font-size-base: 0.9375rem;
+      --font-size-lg: 1.0625rem;
+      --font-size-xl: 1.1875rem;
+      --font-size-2xl: 1.5rem;
+      --font-size-3xl: 2rem;
+      --font-size-4xl: 2.5rem;
+      --font-size-5xl: 3.5rem;
+      
+      /* Transitions Premium - Ultra fluides avec easing sophistiqué */
+      --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-base: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-bounce: 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      --transition-spring: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      --transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+      font-size: var(--font-size-base);
+      line-height: 1.6;
+      font-weight: 400;
+      letter-spacing: -0.011em;
+      background: var(--bg-solid);
+      background-image: 
+        radial-gradient(circle at 20% 50%, rgba(0, 0, 0, 0.02) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      animation: fadeInBody 0.8s ease-out;
+    }
+    
+    @keyframes fadeInBody {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+    
+    /* ============================================
+       SIDEBAR - INSPIRÉ BUREAUEXE (Navigation latérale élégante)
+       ============================================ */
+    
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 280px;
+      height: 100vh;
+      padding: var(--spacing-xl) var(--spacing-lg);
+      background: rgba(255, 255, 255, 0.85);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-xl);
+      z-index: 100;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      animation: slideInLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+    }
+    
+    @keyframes slideInLeft {
+      from {
+        transform: translateX(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    .sidebar:hover {
+      box-shadow: var(--shadow-xl);
+    }
+    
+    .sidebar-brand {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: var(--spacing-sm);
+      opacity: 0.7;
+    }
+    
+    .sidebar-title {
+      font-size: var(--font-size-3xl);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+      line-height: 1.1;
+      margin: 0;
+    }
+    
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-xs);
+      margin-top: var(--spacing-md);
+    }
+    
+    .sidebar-nav-item {
+      position: relative;
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--font-size-base);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-radius: 12px;
+      transition: all var(--transition-smooth);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+      margin-bottom: 4px;
+      overflow: hidden;
+      animation: fadeInUp 0.5s ease-out backwards;
+    }
+    
+    .sidebar-nav-item:nth-child(1) { animation-delay: 0.1s; }
+    .sidebar-nav-item:nth-child(2) { animation-delay: 0.15s; }
+    .sidebar-nav-item:nth-child(3) { animation-delay: 0.2s; }
+    .sidebar-nav-item:nth-child(4) { animation-delay: 0.25s; }
+    .sidebar-nav-item:nth-child(5) { animation-delay: 0.3s; }
+    .sidebar-nav-item:nth-child(6) { animation-delay: 0.35s; }
+    .sidebar-nav-item:nth-child(7) { animation-delay: 0.4s; }
+    
+    .sidebar-nav-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%) scaleY(0);
+      width: 4px;
+      height: 0;
+      background: linear-gradient(180deg, var(--accent) 0%, rgba(0, 0, 0, 0.8) 100%);
+      border-radius: 0 4px 4px 0;
+      transition: all var(--transition-spring);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .sidebar-nav-item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.03) 100%);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+      border-radius: 12px;
+    }
+    
+    .sidebar-nav-item:hover {
+      background: rgba(245, 245, 245, 0.6);
+      color: var(--text-primary);
+      transform: translateX(4px) scale(1.02);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .sidebar-nav-item:hover::after {
+      opacity: 1;
+    }
+    
+    .sidebar-nav-item.active {
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0%, rgba(0, 0, 0, 0.02) 100%);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .sidebar-nav-item.active::before {
+      transform: translateY(-50%) scaleY(1);
+      height: 70%;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* ============================================
+       CONTENU PRINCIPAL - INSPIRÉ APPLE (Espacements généreux)
+       ============================================ */
+    
+    .shell {
+      margin-left: 280px;
+      min-height: 100vh;
+      padding: var(--spacing-xl) var(--spacing-xl);
+      background: var(--bg);
+    }
+    
+    .shell-header {
+      margin-bottom: var(--spacing-xl);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 1px solid var(--border-light);
+    }
+    
+    .shell-title {
+      font-size: var(--font-size-5xl);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 1.05;
+      color: var(--text-primary);
+      margin: 0 0 var(--spacing-md) 0;
+    }
+    
+    .shell-subtitle {
+      font-size: var(--font-size-xl);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    
+    /* ============================================
+       FILTRES & MENUS DÉROULANTS - INSPIRÉ HUBLOT (Élégant et fluide)
+       ============================================ */
+    
+    .filters-bar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-lg);
+      padding: var(--spacing-lg);
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      border: none;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      transition: all var(--transition-smooth);
+      animation: filtersFadeIn 0.6s ease-out;
+      position: relative;
+      overflow: visible;
+    }
+    
+    .filters-bar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.8s ease;
+    }
+    
+    .filters-bar:hover {
+      box-shadow: var(--shadow-xl);
+      transform: translateY(-2px);
+    }
+    
+    .filters-bar:hover::before {
+      left: 100%;
+    }
+    
+    @keyframes filtersFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-md);
+      align-items: center;
+    }
+    
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-xs);
+    }
+    
+    .filter-label {
+      font-size: var(--font-size-xs);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: var(--spacing-xs);
+    }
+    
+    .period-select {
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--font-size-base);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--transition-base);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23000000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right var(--spacing-md) center;
+      padding-right: calc(var(--spacing-md) * 2 + 12px);
+    }
+    
+    .period-select:hover {
+      background-color: var(--bg-secondary);
+    }
+    
+    .period-select:focus {
+      outline: none;
+      background-color: var(--bg-secondary);
+    }
+    
+    /* ============================================
+       TABLEAUX & CARTES - INSPIRÉ APPLE (Espacements généreux)
+       ============================================ */
+    
+    .table-wrapper {
+      border-radius: 20px;
+      border: 1px solid var(--border-subtle);
+      padding: var(--spacing-md);
+      overflow-x: auto;
+      overflow-y: visible;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-lg);
+      margin-bottom: var(--spacing-lg);
+      backdrop-filter: blur(30px) saturate(180%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      transition: all var(--transition-smooth);
+      animation: tableFadeIn 0.7s ease-out;
+      position: relative;
+    }
+    
+    .table-wrapper::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.02));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity var(--transition-smooth);
+    }
+    
+    .table-wrapper:hover {
+      box-shadow: var(--shadow-xl);
+      transform: translateY(-2px);
+    }
+    
+    .table-wrapper:hover::before {
+      opacity: 1;
+    }
+    
+    @keyframes tableFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-sm);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    
+    .admin-table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 800px;
+      font-size: 0.76rem;
+      table-layout: auto;
+    }
+    
+    .admin-table th {
+      text-align: left;
+      padding: 0.3rem 0.4rem;
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 500;
+      box-sizing: border-box;
+      vertical-align: middle;
+      background: rgba(250, 250, 250, 0.5);
+    }
+    
+    .admin-table td {
+      padding: 0.3rem 0.4rem;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      vertical-align: middle;
+      box-sizing: border-box;
+    }
+    
+    .admin-table input, .admin-table select {
+      width: 100%;
+      padding: 0.1rem 0.3rem;
+      font-size: 0.75rem;
+      border-radius: 0.3rem;
+      border: 1px solid var(--border-subtle);
+    }
+    
+    .client-table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 1400px;
+      font-size: var(--font-size-sm);
+      table-layout: auto;
+    }
+    
+    .client-table th {
+      text-align: center;
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 600;
+      font-size: var(--font-size-xs);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      background: rgba(250, 250, 250, 0.5);
+      box-sizing: border-box;
+      vertical-align: middle;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    
+    .client-table th[data-group="infos"] {
+      z-index: 6;
+    }
+    
+    /* Séparateur visuel entre infos et tâches */
+    .client-table th[data-group="infos"]:last-child {
+      border-right: 3px solid rgba(0, 0, 0, 0.2);
+      padding-right: 1.5rem;
+    }
+    
+    .client-table td[data-group="infos"]:last-child {
+      border-right: 3px solid rgba(0, 0, 0, 0.2);
+      padding-right: 1.5rem;
+    }
+    
+    .client-table th[data-group]:not([data-group="infos"]):first-child {
+      border-left: 3px solid rgba(0, 0, 0, 0.2);
+      padding-left: 1.5rem;
+    }
+    
+    .client-table td[data-group]:not([data-group="infos"]):first-child {
+      border-left: 3px solid rgba(0, 0, 0, 0.2);
+      padding-left: 1.5rem;
+    }
+    
+    .client-table td {
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      vertical-align: middle;
+      text-align: center;
+      box-sizing: border-box;
+      font-size: var(--font-size-sm);
+    }
+    
+    .client-table tbody tr:nth-child(even) {
+      background: rgba(250, 250, 250, 0.3);
+    }
+    
+    .client-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .task-select {
+      width: 100%;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: 6px;
+      border: none;
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      background: transparent;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      cursor: pointer;
+      transition: all var(--transition-base);
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23000000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right var(--spacing-sm) center;
+      padding-right: calc(var(--spacing-sm) * 2 + 12px);
+    }
+    
+    .task-select:hover {
+      background-color: var(--bg-secondary);
+    }
+    
+    .task-select:focus {
+      outline: none;
+      background-color: var(--bg-secondary);
+    }
+    
+    .task-input {
+      width: 100%;
+      padding: var(--spacing-xs) var(--spacing-sm);
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      font-size: var(--font-size-sm);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      background: transparent;
+      transition: all var(--transition-base);
+    }
+    
+    .task-input:hover {
+      background-color: var(--bg-secondary);
+      border-color: var(--border-medium);
+    }
+    
+    .task-input:focus {
+      outline: none;
+      background-color: var(--bg-secondary);
+      border-color: var(--accent);
+    }
+    
+    /* ============================================
+       BOUTONS - INSPIRÉ APPLE (Minimaliste et élégant)
+       ============================================ */
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--spacing-sm) var(--spacing-lg);
+      font-size: var(--font-size-base);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      background: transparent;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all var(--transition-smooth);
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: none;
+      position: relative;
+      overflow: hidden;
+      animation: btnFadeIn 0.5s ease-out backwards;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.1), transparent);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), 
+                  height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.1), transparent);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    
+    .btn:hover::before {
+      width: 400px;
+      height: 400px;
+    }
+    
+    .btn:hover {
+      background: rgba(245, 245, 245, 0.8);
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .btn:hover::after {
+      opacity: 1;
+    }
+    
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+      transition: transform 0.1s;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, rgba(0, 0, 0, 0.9) 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+    }
+    
+    .btn-primary::before {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent);
+    }
+    
+    .btn-primary::after {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-hover) 0%, rgba(0, 0, 0, 0.95) 100%);
+      color: #ffffff;
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    @keyframes btnFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(5px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .btn-danger {
+      background: var(--surface);
+      border: 1px solid var(--error);
+      color: var(--error);
+    }
+    
+    .btn-danger:hover {
+      background: rgba(255, 59, 48, 0.1);
+      border-color: var(--error);
+    }
+    
+    /* Section admin */
+    .admin-section-wrapper {
+      margin-top: 2rem;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1.5rem;
+    }
+    
+    .admin-section-wrapper.collapsed {
+      display: none;
+    }
+    
+    .admin-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    
+    .admin-block-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 0.4rem;
+      color: var(--text-muted);
+    }
+    
+    .admin-table-wrapper {
+      border-radius: 0.9rem;
+      border: 1px solid var(--border-subtle);
+      padding: 0.6rem;
+      overflow: auto;
+      background: #ffffff;
+    }
+    
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.02);
+      border-radius: 10px;
+      margin: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.15));
+      border-radius: 10px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+      transition: all var(--transition-smooth);
+      position: relative;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.25));
+      background-clip: padding-box;
+      transform: scale(1.1);
+    }
+    
+    /* ============================================
+       ONGLETS DE GROUPES - INSPIRÉ APPLE
+       ============================================ */
+    
+    .group-tabs {
+      display: flex;
+      gap: var(--spacing-xs);
+      margin-bottom: var(--spacing-lg);
+      padding: var(--spacing-sm);
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex-wrap: nowrap;
+    }
+    
+    .group-tab {
+      padding: var(--spacing-sm) var(--spacing-lg);
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all var(--transition-smooth);
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .group-tab::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.05), transparent);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+      border-radius: 10px;
+    }
+    
+    .group-tab:hover {
+      background: rgba(245, 245, 245, 0.8);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+    
+    .group-tab:hover::before {
+      opacity: 1;
+    }
+    
+    .group-tab.active {
+      background: linear-gradient(135deg, var(--accent) 0%, rgba(0, 0, 0, 0.9) 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+      font-weight: 600;
+    }
+    
+    .group-tab.active::before {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+      opacity: 1;
+    }
+    
+    /* Colonnes masquables par groupe */
+    .client-table th[data-group],
+    .client-table td[data-group] {
+      transition: opacity var(--transition-base), width var(--transition-base), padding var(--transition-base);
+    }
+    
+    .client-table th[data-group].hidden,
+    .client-table td[data-group].hidden {
+      display: none;
+    }
+    
+    /* Colonnes d'infos toujours visibles et sticky */
+    .client-table th[data-group="infos"],
+    .client-table td[data-group="infos"] {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    
+    .client-table thead th[data-group="infos"] {
+      z-index: 7;
+    }
+    
+    .client-table tbody tr:nth-child(even) td[data-group="infos"] {
+      background: rgba(250, 250, 250, 0.98);
+    }
+    
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      
+      .shell {
+        margin-left: 0;
+        padding: var(--spacing-lg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">Cabinet TVA</div>
+        <div class="sidebar-title">Échéancier</div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-nav-item active" data-view="gestion">Gestion clients</button>
+      </nav>
+    </aside>
+    <div class="shell">
+      <header class="shell-header">
+        <h1 class="shell-title">Gestion Clients TVA</h1>
+        <div class="shell-subtitle">Administration et suivi des clients</div>
+      </header>
+
+      <div class="filters-bar">
+        <div class="filters-row">
+          <div class="filter-group">
+            <div class="filter-label">Période</div>
+            <div style="display: flex; gap: var(--spacing-sm);">
+              <select id="periodMonthSelect" class="period-select"></select>
+              <select id="periodYearSelect" class="period-select"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-section-wrapper" id="adminSectionWrapper">
+        <div class="admin-section">
+          <div>
+            <div class="admin-block-title">Clients</div>
+            <div class="admin-table-wrapper">
+              <button class="btn btn-primary" onclick="addClient()" style="margin-bottom: 1rem;">+ Ajouter un client</button>
+              <table class="admin-table" id="adminTable">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>SIREN</th>
+                    <th>Categ TVA</th>
+                    <th>Rythme TVA</th>
+                    <th>Code TVA</th>
+                    <th>Ap.</th>
+                    <th>Jour</th>
+                    <th>Date TVA</th>
+                    <th>Collaborateur</th>
+                    <th>Supprimer</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group-tabs" id="groupTabs">
+        <!-- Les onglets seront générés dynamiquement -->
+      </div>
+
+      <div class="table-wrapper">
+        <table class="client-table" id="clientTable">
+          <thead id="clientTableHead"></thead>
+          <tbody id="clientBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Variables de période
+    let currentMonth = new Date().getMonth() + 1; // Mois actuel (1-12)
+    let currentYear = new Date().getFullYear(); // Année actuelle
+    
+    // Données
+    let clients = [];
+    let exigibiliteTVA = [];
+    let tasksMeta = [
+      { id: "cycle_releve", label: "Relevé bancaire m-1", category: "Cycle bancaire", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "cycle_rappro", label: "Rappro bancaire m-1", category: "Cycle bancaire", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "cycle_affectation", label: "Affectation des flux m-1", category: "Cycle bancaire", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "cycle_check47", label: "Check #47", category: "Cycle bancaire", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "rev_saisie", label: "Saisie factures", category: "Révision mensuelle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "rev_401", label: "Revue #401", category: "Révision mensuelle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "rev_411", label: "Revue #411", category: "Révision mensuelle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "rev_paie", label: "OD de Paie", category: "Révision mensuelle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "rev_maj_suspens", label: "MAJ pièces en suspens", category: "Révision mensuelle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "tva_apurement", label: "Apurement M-1", category: "TVA", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "tva_ca3", label: "CA3 prête", category: "TVA", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "tva_cadrage", label: "Cadrage TVA", category: "TVA", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "tva_compta_od", label: "Compta OD", category: "TVA", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "ctrl_prete", label: "Prete pour revue", category: "Contrôle", type: "list", choices: ["", "OK", "A faire", "Suspens", "N/A"] },
+      { id: "ctrl_commentaire_jpo", label: "Commentaire JPO", category: "Contrôle", type: "text" },
+      { id: "ctrl_validation_jpo", label: "Validation JPO", category: "Contrôle", type: "list", choices: ["", "OK", "En attente", "Refus"] },
+      { id: "decl_paiement", label: "Paiement / crédit", category: "Déclaration", type: "list", choices: ["", "Payé", "À payer", "Crédit"] },
+      { id: "decl_validation_client", label: "Validation client", category: "Déclaration", type: "list", choices: ["", "OK", "En attente"] },
+      { id: "decl_envoi_edi", label: "Envoi EDI", category: "Déclaration", type: "list", choices: ["", "OK", "À faire"] },
+      { id: "decl_check_jpo", label: "Check JPO", category: "Déclaration", type: "list", choices: ["", "OK", "À faire"] },
+      { id: "decl_commentaire_mois", label: "Commentaire du mois", category: "Déclaration", type: "text" }
+    ];
+    
+    // Charger depuis localStorage
+    function loadData() {
+      const savedClients = localStorage.getItem('clients');
+      const savedExig = localStorage.getItem('exigibiliteTVA');
+      const savedTasksMeta = localStorage.getItem('tasksMeta');
+      const savedMonth = localStorage.getItem('currentMonth');
+      const savedYear = localStorage.getItem('currentYear');
+      
+      if (savedClients) {
+        clients = JSON.parse(savedClients);
+        // S'assurer que chaque client a un objet tasks
+        clients.forEach(client => {
+          if (!client.tasks) client.tasks = {};
+          if (!client.taskNotes) client.taskNotes = {};
+        });
+      }
+      
+      if (savedExig) {
+        exigibiliteTVA = JSON.parse(savedExig);
+      }
+      
+      if (savedTasksMeta) {
+        tasksMeta = JSON.parse(savedTasksMeta);
+      }
+      
+      if (savedMonth) {
+        currentMonth = parseInt(savedMonth, 10);
+      }
+      
+      if (savedYear) {
+        currentYear = parseInt(savedYear, 10);
+      }
+      
+      // Données d'exemple pour l'exigibilité si vide
+      if (exigibiliteTVA.length === 0) {
+        exigibiliteTVA = [
+          { code: "EI1", forme: "EI", departement: "", lettre: "A-H", jour: 15 },
+          { code: "EI2", forme: "EI", departement: "", lettre: "I-Z", jour: 17 },
+          { code: "SA1", forme: "SAS", departement: "", lettre: "", jour: 23 },
+          { code: "HSA1", forme: "SARL", departement: "", lettre: "", jour: 19 }
+        ];
+        saveData();
+      }
+    }
+    
+    // Sauvegarder dans localStorage
+    function saveData() {
+      localStorage.setItem('clients', JSON.stringify(clients));
+      localStorage.setItem('exigibiliteTVA', JSON.stringify(exigibiliteTVA));
+      localStorage.setItem('tasksMeta', JSON.stringify(tasksMeta));
+      localStorage.setItem('currentMonth', currentMonth);
+      localStorage.setItem('currentYear', currentYear);
+    }
+    
+    // Calculer la date TVA en fonction de la période sélectionnée
+    function calculateDateTVA(client) {
+      if (!client.code_tva || !client.rythme_tva) {
+        return "";
+      }
+      
+      // Trouver la règle d'exigibilité
+      const rule = exigibiliteTVA.find(r => r.code === client.code_tva);
+      if (!rule || !rule.jour) {
+        return "";
+      }
+      
+      let targetDate = new Date();
+      targetDate.setFullYear(currentYear);
+      targetDate.setMonth(currentMonth - 1); // Les mois sont 0-indexés
+      targetDate.setDate(rule.jour);
+      
+      // Formater la date
+      const monthNames = ["janvier", "février", "mars", "avril", "mai", "juin",
+                          "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+      
+      return `${String(rule.jour).padStart(2, '0')} ${monthNames[currentMonth - 1]} ${currentYear}`;
+    }
+    
+    // Calculer automatiquement "Ap." selon le rythme et la période
+    function computeApForClient(client) {
+      const rythme = (client.rythme_tva || "").toLowerCase();
+      const m = currentMonth;
+      
+      // Mensuelle : TVA à déclarer tous les mois
+      if (rythme.includes("mensuel")) {
+        return "OK";
+      }
+      
+      // Trimestrielle : TVA à déclarer seulement sur les mois 3, 6, 9, 12
+      if (rythme.includes("trimestr")) {
+        if (m === 3 || m === 6 || m === 9 || m === 12) {
+          return "OK";
+        }
+        return "NA";
+      }
+      
+      // Annuelle : TVA à déclarer uniquement sur la période d'avril
+      if (rythme.includes("annuel")) {
+        if (m === 4) {
+          return "OK";
+        }
+        return "NA";
+      }
+      
+      // Rythme inconnu ou autre
+      return client.ap || "N/A";
+    }
+    
+    // Initialiser la période depuis les données
+    function initCurrentPeriodFromData() {
+      const sample = clients.find(c => c.date_tva && /\d{4}-\d{2}-\d{2}/.test(c.date_tva));
+      if (sample) {
+        let dt = sample.date_tva;
+        if (dt.includes(" ")) { dt = dt.split(" ")[0]; }
+        const parts = dt.split("-");
+        if (parts.length >= 2) {
+          const y = parseInt(parts[0], 10);
+          const m = parseInt(parts[1], 10);
+          if (y) currentYear = y;
+          if (m) currentMonth = m;
+        }
+      }
+    }
+    
+    // Initialiser les contrôles de période
+    function initPeriodControls() {
+      initCurrentPeriodFromData();
+      const monthSelect = document.getElementById('periodMonthSelect');
+      const yearSelect = document.getElementById('periodYearSelect');
+      
+      if (!monthSelect || !yearSelect) return;
+      
+      const months = [
+        "janvier", "février", "mars", "avril", "mai", "juin",
+        "juillet", "août", "septembre", "octobre", "novembre", "décembre"
+      ];
+      
+      months.forEach((m, i) => {
+        const option = document.createElement('option');
+        option.value = i + 1;
+        option.textContent = m.charAt(0).toUpperCase() + m.slice(1);
+        if (i + 1 === currentMonth) {
+          option.selected = true;
+        }
+        monthSelect.appendChild(option);
+      });
+      
+      const startYear = 2024;
+      const endYear = 2028;
+      for (let y = endYear; y >= startYear; y--) {
+        const option = document.createElement('option');
+        option.value = y;
+        option.textContent = y;
+        if (y === currentYear) {
+          option.selected = true;
+        }
+        yearSelect.appendChild(option);
+      }
+      
+      monthSelect.addEventListener('change', (e) => {
+        currentMonth = parseInt(e.target.value, 10);
+        saveData();
+        renderAdmin();
+        renderClientTable();
+      });
+      
+      yearSelect.addEventListener('change', (e) => {
+        currentYear = parseInt(e.target.value, 10);
+        saveData();
+        renderAdmin();
+        renderClientTable();
+      });
+    }
+    
+    // Rendre le tableau admin
+    function renderAdmin() {
+      const tbody = document.getElementById('adminBody');
+      tbody.innerHTML = '';
+      
+      clients.forEach((client, index) => {
+        const tr = document.createElement('tr');
+        
+        // Nom
+        const tdName = document.createElement('td');
+        const inputName = document.createElement('input');
+        inputName.type = 'text';
+        inputName.value = client.name || '';
+        inputName.onchange = () => {
+          client.name = inputName.value;
+          saveData();
+          renderClientTable();
+        };
+        tdName.appendChild(inputName);
+        tr.appendChild(tdName);
+        
+        // SIREN
+        const tdSiren = document.createElement('td');
+        const inputSiren = document.createElement('input');
+        inputSiren.type = 'text';
+        inputSiren.value = client.siren || '';
+        inputSiren.onchange = () => {
+          client.siren = inputSiren.value;
+          saveData();
+          renderClientTable();
+        };
+        tdSiren.appendChild(inputSiren);
+        tr.appendChild(tdSiren);
+        
+        // Categ TVA
+        const tdCateg = document.createElement('td');
+        const inputCateg = document.createElement('input');
+        inputCateg.type = 'text';
+        inputCateg.value = client.categ_tva || '';
+        inputCateg.onchange = () => {
+          client.categ_tva = inputCateg.value;
+          saveData();
+          renderClientTable();
+        };
+        tdCateg.appendChild(inputCateg);
+        tr.appendChild(tdCateg);
+        
+        // Rythme TVA
+        const tdRythme = document.createElement('td');
+        const selectRythme = document.createElement('select');
+        selectRythme.innerHTML = '<option value="">--</option><option value="Mensuelle">Mensuelle</option><option value="Trimestrielle">Trimestrielle</option>';
+        selectRythme.value = client.rythme_tva || '';
+        selectRythme.onchange = () => {
+          client.rythme_tva = selectRythme.value;
+          saveData();
+          renderClientTable();
+        };
+        tdRythme.appendChild(selectRythme);
+        tr.appendChild(tdRythme);
+        
+        // Code TVA
+        const tdCode = document.createElement('td');
+        const selectCode = document.createElement('select');
+        selectCode.innerHTML = '<option value="">--</option>';
+        exigibiliteTVA.forEach(rule => {
+          const option = document.createElement('option');
+          option.value = rule.code;
+          option.textContent = rule.code;
+          if (client.code_tva === rule.code) {
+            option.selected = true;
+          }
+          selectCode.appendChild(option);
+        });
+        selectCode.onchange = () => {
+          client.code_tva = selectCode.value;
+          saveData();
+          renderClientTable();
+        };
+        tdCode.appendChild(selectCode);
+        tr.appendChild(tdCode);
+        
+        // Ap.
+        const tdAp = document.createElement('td');
+        const inputAp = document.createElement('input');
+        inputAp.type = 'text';
+        inputAp.value = client.ap || '';
+        inputAp.onchange = () => {
+          client.ap = inputAp.value;
+          saveData();
+          renderClientTable();
+        };
+        tdAp.appendChild(inputAp);
+        tr.appendChild(tdAp);
+        
+        // Jour
+        const tdJour = document.createElement('td');
+        const inputJour = document.createElement('input');
+        inputJour.type = 'text';
+        inputJour.value = client.jour || '';
+        inputJour.onchange = () => {
+          client.jour = inputJour.value;
+          saveData();
+          renderClientTable();
+        };
+        tdJour.appendChild(inputJour);
+        tr.appendChild(tdJour);
+        
+        // Date TVA (calculée)
+        const tdDate = document.createElement('td');
+        tdDate.textContent = calculateDateTVA(client);
+        tr.appendChild(tdDate);
+        
+        // Mettre à jour Ap. automatiquement si nécessaire
+        if (client.rythme_tva) {
+          const computedAp = computeApForClient(client);
+          if (computedAp !== client.ap) {
+            client.ap = computedAp;
+            inputAp.value = computedAp;
+          }
+        }
+        
+        // Collaborateur
+        const tdCollab = document.createElement('td');
+        const inputCollab = document.createElement('input');
+        inputCollab.type = 'text';
+        inputCollab.value = client.collaborateur || '';
+        inputCollab.onchange = () => {
+          client.collaborateur = inputCollab.value;
+          saveData();
+          renderClientTable();
+        };
+        tdCollab.appendChild(inputCollab);
+        tr.appendChild(tdCollab);
+        
+        // Supprimer
+        const tdDel = document.createElement('td');
+        const btnDel = document.createElement('button');
+        btnDel.className = 'btn btn-danger';
+        btnDel.textContent = '×';
+        btnDel.onclick = () => {
+          clients.splice(index, 1);
+          saveData();
+          renderAdmin();
+          renderClientTable();
+        };
+        tdDel.appendChild(btnDel);
+        tr.appendChild(tdDel);
+        
+        tbody.appendChild(tr);
+      });
+    }
+    
+    // Variable pour l'onglet actif
+    let activeGroupTab = 'infos';
+    
+    // Créer les onglets de groupes
+    function renderGroupTabs() {
+      const tabsContainer = document.getElementById('groupTabs');
+      tabsContainer.innerHTML = '';
+      
+      // Onglet Informations (toujours visible)
+      const infosTab = document.createElement('button');
+      infosTab.className = 'group-tab active';
+      infosTab.textContent = 'Informations';
+      infosTab.dataset.group = 'infos';
+      infosTab.onclick = () => switchGroupTab('infos');
+      tabsContainer.appendChild(infosTab);
+      
+      // Onglets pour chaque catégorie
+      const categories = ["Cycle bancaire", "Révision mensuelle", "TVA", "Contrôle", "Déclaration"];
+      categories.forEach(category => {
+        const categoryTasks = tasksMeta.filter(t => t.category === category);
+        if (categoryTasks.length > 0) {
+          const tab = document.createElement('button');
+          tab.className = 'group-tab';
+          tab.textContent = category;
+          tab.dataset.group = category.toLowerCase().replace(/\s+/g, '-');
+          tab.onclick = () => switchGroupTab(category.toLowerCase().replace(/\s+/g, '-'));
+          tabsContainer.appendChild(tab);
+        }
+      });
+    }
+    
+    // Basculer entre les onglets
+    function switchGroupTab(groupId) {
+      activeGroupTab = groupId;
+      
+      // Mettre à jour l'état actif des onglets
+      document.querySelectorAll('.group-tab').forEach(tab => {
+        if (tab.dataset.group === groupId) {
+          tab.classList.add('active');
+        } else {
+          tab.classList.remove('active');
+        }
+      });
+      
+      // Afficher/masquer les colonnes et en-têtes de groupe
+      // Les colonnes d'infos sont toujours visibles
+      const allGroupHeaders = document.querySelectorAll('.client-table th[data-group]');
+      const allGroupCells = document.querySelectorAll('.client-table td[data-group]');
+      
+      allGroupHeaders.forEach(th => {
+        const group = th.dataset.group;
+        if (group === 'infos') {
+          // Toujours visible
+          th.classList.remove('hidden');
+        } else if (group === groupId) {
+          // Visible si c'est l'onglet actif
+          th.classList.remove('hidden');
+        } else {
+          // Masqué sinon
+          th.classList.add('hidden');
+        }
+      });
+      
+      allGroupCells.forEach(td => {
+        const group = td.dataset.group;
+        if (group === 'infos') {
+          // Toujours visible
+          td.classList.remove('hidden');
+        } else if (group === groupId) {
+          // Visible si c'est l'onglet actif
+          td.classList.remove('hidden');
+        } else {
+          // Masqué sinon
+          td.classList.add('hidden');
+        }
+      });
+    }
+    
+    // Rendre le tableau client
+    function renderClientTable() {
+      const thead = document.getElementById('clientTableHead');
+      const tbody = document.getElementById('clientBody');
+      
+      // Créer les en-têtes
+      thead.innerHTML = '';
+      
+      // Ligne unique : en-têtes individuels (sans en-têtes de groupe)
+      const headerRow = document.createElement('tr');
+      
+      // Colonnes Infos
+      const infosHeaders = [
+        createHeader('Nom', '8%'),
+        createHeader('SIREN', '7%'),
+        createHeader('Categ TVA', '6%'),
+        createHeader('Rythme TVA', '7%'),
+        createHeader('Ap.', '4%'),
+        createHeader('Jour', '5%'),
+        createHeader('Collaborateur', '8%'),
+        createHeader('Date TVA', '8%')
+      ];
+      infosHeaders.forEach(th => {
+        th.dataset.group = 'infos';
+        headerRow.appendChild(th);
+      });
+      
+      // Colonnes par catégorie
+      categories.forEach(category => {
+        const categoryTasks = tasksMeta.filter(t => t.category === category);
+        const groupId = category.toLowerCase().replace(/\s+/g, '-');
+        categoryTasks.forEach(task => {
+          const th = createHeader(task.label, '6%');
+          th.dataset.group = groupId;
+          if (activeGroupTab !== groupId) {
+            th.classList.add('hidden');
+          }
+          headerRow.appendChild(th);
+        });
+      });
+      
+      thead.appendChild(headerRow);
+      
+      // Créer les lignes de données
+      tbody.innerHTML = '';
+      
+      clients.forEach(client => {
+        const tr = document.createElement('tr');
+        
+        // Colonnes Infos
+        const infosCells = [
+          createCell(client.name || ''),
+          createCell(client.siren || ''),
+          createCell(client.categ_tva || ''),
+          createCell(client.rythme_tva || ''),
+          createCell(computeApForClient(client)),
+          createCell(client.jour || ''),
+          createCell(client.collaborateur || ''),
+          createCell(calculateDateTVA(client))
+        ];
+        infosCells.forEach(td => {
+          td.dataset.group = 'infos';
+          tr.appendChild(td);
+        });
+        
+        // Colonnes par catégorie
+        categories.forEach(category => {
+          const categoryTasks = tasksMeta.filter(t => t.category === category);
+          const groupId = category.toLowerCase().replace(/\s+/g, '-');
+          categoryTasks.forEach(task => {
+            const value = (client.tasks && client.tasks[task.id]) || '';
+            let cell;
+            if (task.type === 'list') {
+              cell = createSelectCell(task, value, client, task.id);
+            } else {
+              cell = createInputCell(value, client, task.id);
+            }
+            cell.dataset.group = groupId;
+            if (activeGroupTab !== groupId) {
+              cell.classList.add('hidden');
+            }
+            tr.appendChild(cell);
+          });
+        });
+        
+        tbody.appendChild(tr);
+      });
+    }
+    
+    function createHeader(text, width) {
+      const th = document.createElement('th');
+      th.textContent = text;
+      th.style.width = width;
+      return th;
+    }
+    
+    
+    function createCell(text) {
+      const td = document.createElement('td');
+      td.textContent = text;
+      return td;
+    }
+    
+    function createSelectCell(task, value, client, taskId) {
+      const td = document.createElement('td');
+      const select = document.createElement('select');
+      select.className = 'task-select';
+      
+      task.choices.forEach(choice => {
+        const option = document.createElement('option');
+        option.value = choice;
+        option.textContent = choice;
+        if (value === choice) {
+          option.selected = true;
+        }
+        select.appendChild(option);
+      });
+      
+      select.onchange = () => {
+        if (!client.tasks) client.tasks = {};
+        client.tasks[taskId] = select.value;
+        saveData();
+      };
+      
+      td.appendChild(select);
+      return td;
+    }
+    
+    function createInputCell(value, client, taskId) {
+      const td = document.createElement('td');
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = value;
+      input.className = 'task-input';
+      
+      input.onchange = () => {
+        if (!client.tasks) client.tasks = {};
+        client.tasks[taskId] = input.value;
+        saveData();
+      };
+      
+      td.appendChild(input);
+      return td;
+    }
+    
+    // Ajouter un client
+    function addClient() {
+      clients.push({
+        name: '',
+        siren: '',
+        categ_tva: '',
+        rythme_tva: '',
+        code_tva: '',
+        ap: '',
+        jour: '',
+        collaborateur: '',
+        tasks: {},
+        taskNotes: {}
+      });
+      saveData();
+      renderAdmin();
+      renderClientTable();
+    }
+    
+    // Initialisation
+    loadData();
+    initPeriodControls();
+    renderGroupTabs();
+    renderAdmin();
+    renderClientTable();
+  </script>
+</body>
+</html>

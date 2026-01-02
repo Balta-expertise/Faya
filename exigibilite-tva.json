@@ -1,0 +1,30 @@
+[
+  {
+    "code": "EI1",
+    "forme": "EI",
+    "departement": "",
+    "lettre": "A-H",
+    "jour": 15
+  },
+  {
+    "code": "EI2",
+    "forme": "EI",
+    "departement": "",
+    "lettre": "I-Z",
+    "jour": 17
+  },
+  {
+    "code": "SA1",
+    "forme": "SAS",
+    "departement": "",
+    "lettre": "",
+    "jour": 23
+  },
+  {
+    "code": "HSA1",
+    "forme": "SARL",
+    "departement": "",
+    "lettre": "",
+    "jour": 19
+  }
+]

@@ -1,0 +1,13 @@
+# Cursor / VS Code
+.vscode/
+.cursor/
+
+# Node (si tu as)
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env / secrets
+.env
